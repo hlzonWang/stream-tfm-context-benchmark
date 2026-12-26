@@ -337,6 +337,26 @@ def main():
         mat = np.array([[r["metrics"][m][metric] for m in methods] for r in grp], dtype=np.float64)
         return friedman_nemenyi(mat, methods, higher_better)
 
+    # Empirical tail-risk metrics vs per-stream oracle single window (All-18 & 13-family LOFO)
+    oracle_wins = ["W128", "W256", "W512", "W1024", "W2048", "FullGrowing"]
+    oracle_acc = {r["name"]: max(r["metrics"][w]["acc"] for w in oracle_wins) for r in all_dr}
+    tail_risk = {}
+    for m in primary_methods:
+        if all(m in r["metrics"] for r in all_dr):
+            deltas_18 = sorted(100.0 * (r["metrics"][m]["acc"] - oracle_acc[r["name"]]) for r in all_dr)
+            ins_reg = float(np.mean([100.0 * (r["metrics"][m]["acc"] - oracle_acc[r["name"]]) for r in ins]))
+            fam13_regs = sorted([100.0 * (r["metrics"][m]["acc"] - oracle_acc[r["name"]]) for r in non_ins] + [ins_reg])
+            lofo_w1 = [min(fam13_regs[:i] + fam13_regs[i + 1 :]) for i in range(len(fam13_regs))]
+            tail_risk[m] = {
+                "mean_pp": float(np.mean(deltas_18)),
+                "median_pp": float(np.median(deltas_18)),
+                "worst1_pp": float(deltas_18[0]),
+                "worst3_pp": float(np.mean(deltas_18[:3])),
+                "cvar20_ceil4_pp": float(np.mean(deltas_18[:4])),
+                "fam13_worst1_pp": float(fam13_regs[0]),
+                "lofo_worst1_range_pp": [float(min(lofo_w1)), float(max(lofo_w1))],
+            }
+
     audit = {
         "n_non_insects": len(non_ins),
         "n_insects": len(ins),
@@ -347,6 +367,7 @@ def main():
         "summary_all_drifting_18": s_all,
         "summary_family_weighted_13": s_fam,
         "summary_iid_4": s_iid,
+        "empirical_tail_risk_vs_oracle18": tail_risk,
         "wilcoxon_holm": tests,
         "friedman_all18_acc": run_fn(all_dr, fn_methods_16, "acc", True),
         "friedman_all18_nll": run_fn(all_dr, fn_methods_16, "nll", False),
