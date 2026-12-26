@@ -169,13 +169,17 @@ def main():
     expB = load_json(RES / "expB" / "expB_aggregation_matrix.json")
     expH1 = load_json(RES / "expH" / "expH_part1_cure_sf_and_faithful.json")
     expI3 = load_json(RES / "expI" / "expI_part3_srp_nativecat_drift.json")
+    expJ1 = load_json(RES / "expJ" / "expJ_part1_cure_original_and_dualfifo256.json")
     if expA is None or expB is None:
         raise FileNotFoundError("Missing expA_all_22_streams.json or expB_aggregation_matrix.json")
 
-    # Merge Exp A + Exp B (+ Exp H1 Lee '26 CURE + Exp I3 River SRP) per stream into unified dict
+    # Merge Exp A + Exp B (+ Exp H1 CURE-Quantile + Exp I3 River SRP + Exp J1 CURE-Original & DualFIFO 256+768)
     expB_by_name = {r["name"]: r for r in expB["streams"]}
     fc_by_name = expH1["faithful_cure_22_streams"] if expH1 is not None else {}
     srp_by_name = expI3["river_srp_22_streams"] if expI3 is not None else {}
+    co_by_name = expJ1["cure_original_tau03_22_streams"] if expJ1 is not None else {}
+    cn_by_name = expJ1["cure_original_norm05_22_streams"] if expJ1 is not None else {}
+    df256_by_name = expJ1["dualfifo_256_768_22_streams"] if expJ1 is not None else {}
     unified = []
     for row in expA:
         name = row["name"]
@@ -187,6 +191,12 @@ def main():
             m_all["CURE_Faithful"] = fc_by_name[name]["metrics"]
         if name in srp_by_name:
             m_all["River_SRP"] = srp_by_name[name]["metrics"]
+        if name in co_by_name:
+            m_all["CURE_Original_tau03"] = co_by_name[name]["metrics"]
+        if name in cn_by_name:
+            m_all["CURE_Original_norm05"] = cn_by_name[name]["metrics"]
+        if name in df256_by_name:
+            m_all["DualFIFO_256_768"] = df256_by_name[name]["metrics"]
         n_test = int(row["n_steps"]) * int(row.get("batch_size", 250))
         unified.append({
             "name": name,
@@ -210,7 +220,8 @@ def main():
 
     primary_methods = [
         "Frozen", "FullGrowing", "W128", "W256", "W512", "W1024", "W2048",
-        "MC_Bag", "ExpDecay_250", "ExpDecay_1000", "DualFIFO", "CURE_Faithful", "CURE_Dedup",
+        "MC_Bag", "ExpDecay_250", "ExpDecay_1000", "DualFIFO", "DualFIFO_256_768",
+        "CURE_Original_tau03", "CURE_Original_norm05", "CURE_Faithful", "CURE_Dedup",
         "ADWIN_Sym", "ADWIN_DegradeOnly", "Bank6_RollingVal_Select",
         "Bounded3_Equal", "Bounded3_FS_Theory", "Bounded4_FS_Theory",
         "Bank6_Equal", "Bank6_Hedge_eta1", "Bank6_FS_Theory_a004",
@@ -220,10 +231,11 @@ def main():
         "CatBoost_Full", "CatBoost_W1024", "MH_CatBoost_FS",
     ]
 
-    # Exact 31 methods shown in Table 2 (includes Lee '26 CURE, River SRP, LGBM_Full & CatBoost_Full)
-    table1_31_methods = [
-        "Frozen", "FullGrowing", "W128", "W512", "W1024", "W2048",
-        "MC_Bag", "ExpDecay_250", "DualFIFO", "CURE_Faithful", "CURE_Dedup",
+    # Exact 34 methods shown in Table 2 (includes FIFO-256, DualFIFO 256+768, CURE-Original Eq.8, CURE-Quantile, River SRP)
+    table1_34_methods = [
+        "Frozen", "FullGrowing", "W128", "W256", "W512", "W1024", "W2048",
+        "MC_Bag", "ExpDecay_250", "DualFIFO", "DualFIFO_256_768",
+        "CURE_Original_tau03", "CURE_Faithful", "CURE_Dedup",
         "ADWIN_Sym", "ADWIN_DegradeOnly",
         "Bank6_RollingVal_Select", "Bounded3_Equal", "Bounded3_FS_Theory", "Bounded4_FS_Theory",
         "Bank6_Equal", "Bank6_Hedge_eta1", "Bank6_FS_Theory_a004", "Bank6_AdaFS_Heuristic",
@@ -270,7 +282,8 @@ def main():
 
     comp_baselines = [
         "Frozen", "FullGrowing", "W128", "W256", "W512", "W1024", "W2048",
-        "MC_Bag", "ExpDecay_250", "DualFIFO", "CURE_Faithful", "CURE_Dedup", "ADWIN_Sym", "ADWIN_DegradeOnly",
+        "MC_Bag", "ExpDecay_250", "DualFIFO", "DualFIFO_256_768",
+        "CURE_Original_tau03", "CURE_Faithful", "CURE_Dedup", "ADWIN_Sym", "ADWIN_DegradeOnly",
         "Bank6_RollingVal_Select", "Bank6_Equal", "Bank6_Hedge_eta1", "Bank6_AdaFS_Heuristic",
         "River_ARF", "River_SRP", "LGBM_Full", "MH_LGBM_FS", "CatBoost_Full", "MH_CatBoost_FS",
     ]
@@ -339,10 +352,10 @@ def main():
         "friedman_all18_nll": run_fn(all_dr, fn_methods_16, "nll", False),
         "friedman_non_insects12_acc": run_fn(non_ins, fn_methods_16, "acc", True),
         "friedman_non_insects12_nll": run_fn(non_ins, fn_methods_16, "nll", False),
-        "friedman_all18_table31_acc": run_fn(all_dr, table1_31_methods, "acc", True),
-        "friedman_all18_table31_nll": run_fn(all_dr, table1_31_methods, "nll", False),
-        "friedman_all18_all36_acc": run_fn(all_dr, primary_methods, "acc", True),
-        "friedman_all18_all36_nll": run_fn(all_dr, primary_methods, "nll", False),
+        "friedman_all18_table34_acc": run_fn(all_dr, table1_34_methods, "acc", True),
+        "friedman_all18_table34_nll": run_fn(all_dr, table1_34_methods, "nll", False),
+        "friedman_all18_all39_acc": run_fn(all_dr, primary_methods, "acc", True),
+        "friedman_all18_all39_nll": run_fn(all_dr, primary_methods, "nll", False),
     }
     (RES / "audit_stats.json").write_text(json.dumps(audit, indent=2))
     print("=== STATISTICAL AUDIT SAVED -> results/audit_stats.json ===", flush=True)
@@ -350,7 +363,7 @@ def main():
     # Print crisp console verification
     for grp_tag in ["all18", "family13", "non_insects12"]:
         print(f"\n--- EXACT WILCOXON+HOLM ({grp_tag}: Bank6_FS_Theory_a004 vs key baselines) ---")
-        for bm in ["FullGrowing", "W256", "W1024", "W2048", "DualFIFO", "CURE_Faithful", "CURE_Dedup", "ExpDecay_250", "ADWIN_DegradeOnly", "LGBM_Full", "MH_LGBM_FS", "CatBoost_Full", "MH_CatBoost_FS", "River_ARF", "River_SRP"]:
+        for bm in ["FullGrowing", "W256", "W1024", "W2048", "DualFIFO", "DualFIFO_256_768", "CURE_Original_tau03", "CURE_Faithful", "CURE_Dedup", "ExpDecay_250", "ADWIN_DegradeOnly", "LGBM_Full", "MH_LGBM_FS", "CatBoost_Full", "MH_CatBoost_FS", "River_ARF", "River_SRP"]:
             ta = tests[grp_tag]["Bank6_FS_Theory_a004"]["acc"][bm]
             tn = tests[grp_tag]["Bank6_FS_Theory_a004"]["nll"][bm]
             print(f"  vs {bm:18s} | Acc p={ta['p_two_sided']:.5f} (Holm={ta['p_holm']:.5f}, W/T/L={ta['wins']}/{ta['ties']}/{ta['losses']}) | NLL p={tn['p_two_sided']:.5f} (Holm={tn['p_holm']:.5f})")

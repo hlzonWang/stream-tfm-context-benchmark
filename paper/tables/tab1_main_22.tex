@@ -1,10 +1,10 @@
 \begin{table*}[t]
 \centering
-\caption{Unified strictly-causal 22-stream classification benchmark (31 policies shown, including Lee et al.\ \textsc{CURE} ($c_{\max}$/centroid), \textsc{River SRP}, \textsc{LightGBM-Full}, and \textsc{CatBoost-Full}; pre-execution \textsc{MH6-Sparse-M2} is evaluated at 26K in Table~\ref{tab:long26k}; TabICLv2, warmup $=1{,}000$, $B=250$, 24 batches; Phoneme $=17$). Stratified into 12 non-Insects domains, 6 Insects streams, all 18 ordered streams, 13-family equal-weighted mean, and 4 stationary I.I.D.\ controls. Markers on All-18 show exact two-sided sign-permutation Wilcoxon tests of \textsc{MH6-FS (Theory)} vs.\ each baseline after 24-way Holm--Bonferroni correction ($^{*}p_{\text{Holm}}<0.05$, $^{\dagger}p_{\text{Holm}}<0.01$, $^{\ddagger}p_{\text{Holm}}<0.001$; \textsc{W1024} GBDT rows shown for reference outside the 24-way family). $^{\S}$Batch-transductive retrieval using unlabeled current-batch $X_t$ statistics (Section~\ref{sec:exp_agg}). Best column value in \textbf{bold}.}
+\caption{Unified 22-stream classification benchmark (34 policies shown, including \textsc{FIFO-256}, capacity-matched \textsc{DualFIFO (256+768)}, Lee et al.\ Eq.~(8) \textsc{CURE-Orig ($\tau{=}0.3$)}, \textsc{CURE-Quantile}, \textsc{River SRP}, and \textsc{LightGBM/CatBoost-Full}; pre-execution \textsc{MH6-Sparse-M2} is evaluated at 26K in Table~\ref{tab:long26k}; TabICLv2, warmup $=1{,}000$, $B=250$, 24 batches; Phoneme $=17$). Stratified into 12 non-Insects domains, 6 Insects streams, all 18 ordered streams, 13-family equal-weighted mean, and 4 I.I.D.\ controls. Markers on All-18 show two-sided sign-permutation Wilcoxon tests of \textsc{MH6-FS (Theory)} vs.\ each baseline after 26-way Holm--Bonferroni correction ($^{*}p_{\text{Holm}}<0.05$, $^{\dagger}p_{\text{Holm}}<0.01$, $^{\ddagger}p_{\text{Holm}}<0.001$; \textsc{W1024} GBDTs shown outside the 26-way family). $^{\S}$Batch-transductive retrieval using unlabeled $X_t$ statistics (Section~\ref{sec:exp_agg}). Best column value in \textbf{bold}.}
 \label{tab:main_22}
 \scriptsize
-\setlength{\tabcolsep}{3.6pt}
-\renewcommand{\arraystretch}{0.88}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.82}
 \begin{tabular}{l cc cc cccc cc cc}
 \toprule
  & \multicolumn{2}{c}{\textbf{Non-Insects (12)}} & \multicolumn{2}{c}{\textbf{Insects (6)}} & \multicolumn{4}{c}{\textbf{All Drifting (18)}} & \multicolumn{2}{c}{\textbf{Fam.-Wtd (13)}} & \multicolumn{2}{c}{\textbf{I.I.D.\ Ctrl (4)}} \\
@@ -15,15 +15,18 @@
 Frozen (Warmup 1K) & 0.7159 & 0.7555 & 0.4361 & 2.2743 & 0.6226$^{\ddagger}$ & 0.5185 & 1.2618$^{\ddagger}$ & 0.1556 & 0.6944 & 0.8723 & 0.8868 & 0.2710 \\
 FullGrowing (Unbounded) & 0.7940 & 0.5717 & 0.5980 & 1.0334 & 0.7287 & 0.6517 & 0.7256 & 0.0726 & 0.7789 & 0.6072 & \textbf{0.9008} & \textbf{0.2390} \\
 FIFO-128 & 0.6961 & 1.3458 & 0.6429 & 1.2300 & 0.6783$^{*}$ & 0.6090 & 1.3072$^{\ddagger}$ & 0.1312 & 0.6920 & 1.3369 & 0.8428 & 0.3640 \\
+FIFO-256 & 0.7241 & 1.0949 & 0.6448 & 1.1426 & 0.6977$^{*}$ & 0.6266 & 1.1108$^{\ddagger}$ & 0.1058 & 0.7180 & 1.0985 & 0.8617 & 0.3237 \\
 FIFO-512 & 0.7530 & 0.8234 & 0.6314 & 1.0802 & 0.7124$^{\ddagger}$ & 0.6382 & 0.9090$^{\ddagger}$ & 0.0897 & 0.7436 & 0.8431 & 0.8741 & 0.2972 \\
 FIFO-1024 & 0.7828 & 0.6313 & 0.6060 & 1.0319 & 0.7239$^{\dagger}$ & 0.6509 & 0.7649$^{\ddagger}$ & 0.0782 & 0.7692 & 0.6621 & 0.8856 & 0.2738 \\
 FIFO-2048 & 0.7892 & 0.5901 & 0.6006 & 1.0442 & 0.7263$^{\dagger}$ & 0.6514 & 0.7415$^{\dagger}$ & 0.0751 & 0.7747 & 0.6251 & 0.8944 & 0.2527 \\
 MC-Bag ($6\times 1500$) & 0.7895 & 0.5371 & 0.5876 & 1.0404 & 0.7222$^{\dagger}$ & 0.6389 & 0.7049 & 0.0650 & 0.7740 & 0.5758 & 0.8955 & 0.2498 \\
 ExpDecay-250 (1024) & 0.7854 & 0.5605 & 0.6179 & 0.9812 & 0.7295$^{\dagger}$ & 0.6559 & 0.7007$^{\dagger}$ & 0.0652 & 0.7725 & 0.5928 & 0.8862 & 0.2718 \\
-DualFIFO (1024) & 0.7734 & 0.6676 & 0.6221 & 0.9758 & 0.7229$^{\dagger}$ & 0.6705 & 0.7704$^{\dagger}$ & 0.0806 & 0.7617 & 0.6913 & 0.8841 & 0.2765 \\
-CURE (1024, Lee '26 $c_{\max}$) & 0.7672 & 0.6005 & 0.6172 & 0.9698 & 0.7172$^{*}$ & 0.6608 & 0.7236$^{*}$ & 0.0565 & 0.7557 & 0.6289 & 0.8778 & 0.2836 \\
-CURE-style (1024, Dedup) & 0.7762 & 0.5871 & 0.6265 & 0.9566 & 0.7263$^{\dagger}$ & 0.6472 & 0.7102$^{\dagger}$ & 0.0626 & 0.7647 & 0.6155 & 0.8849 & 0.2753 \\
-ADWIN-Sym ($\delta{=}0.002$) & 0.7588 & 0.9068 & 0.6298 & 1.1600 & 0.7158 & 0.6440 & 0.9912$^{\dagger}$ & 0.0930 & 0.7489 & 0.9263 & \textbf{0.9008} & \textbf{0.2390} \\
+DualFIFO (512+512) & 0.7734 & 0.6676 & 0.6221 & 0.9758 & 0.7229$^{\dagger}$ & 0.6705 & 0.7704$^{\dagger}$ & 0.0806 & 0.7617 & 0.6913 & 0.8841 & 0.2765 \\
+DualFIFO (256+768) & 0.7649 & 0.6970 & 0.6214 & 0.9768 & 0.7171$^{\dagger}$ & 0.6722 & 0.7903$^{\dagger}$ & 0.0818 & 0.7539 & 0.7186 & 0.8802 & 0.2833 \\
+CURE-Orig (Eq.\,8, $\tau{=}0.3$) & 0.7567 & 0.6200 & 0.6209 & 0.9485 & 0.7115$^{\dagger}$ & 0.6619 & 0.7295$^{*}$ & 0.0606 & 0.7463 & 0.6453 & 0.8800 & 0.2822 \\
+CURE-Quantile (256+768) & 0.7672 & 0.6005 & 0.6172 & 0.9698 & 0.7172$^{*}$ & 0.6608 & 0.7236$^{*}$ & 0.0565 & 0.7557 & 0.6289 & 0.8778 & 0.2836 \\
+CURE-style (256+768, Dedup) & 0.7762 & 0.5871 & 0.6265 & 0.9566 & 0.7263$^{\dagger}$ & 0.6472 & 0.7102$^{\dagger}$ & 0.0626 & 0.7647 & 0.6155 & 0.8849 & 0.2753 \\
+ADWIN-Sym ($\delta{=}0.002$) & 0.7588 & 0.9068 & 0.6298 & 1.1600 & 0.7158 & 0.6440 & 0.9912$^{*}$ & 0.0930 & 0.7489 & 0.9263 & \textbf{0.9008} & \textbf{0.2390} \\
 ADWIN-DegOnly ($\delta{=}0.002$) & 0.7831 & 0.6287 & 0.6268 & 1.0443 & 0.7310 & 0.6595 & 0.7673$^{*}$ & 0.0697 & 0.7711 & 0.6607 & \textbf{0.9008} & \textbf{0.2390} \\
 \multicolumn{13}{l}{\textit{Multi-Horizon TFM Policies (TabICLv2, Identical Base Forecasts)}} \\
 RollingVal-Select (Hard) & 0.8002 & 0.5729 & 0.6534 & 1.0350 & 0.7512 & 0.6776 & 0.7270 & 0.0641 & 0.7889 & 0.6085 & 0.8995 & 0.2406 \\

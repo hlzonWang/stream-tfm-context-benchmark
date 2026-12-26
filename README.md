@@ -26,12 +26,14 @@ vldb_eab/
 │   │                                 #        multi-horizon DiffKV-R4, unstrided stride=1 26K, n_estimators=8 profiler
 │   ├── expI_vldb_systems_hardening.py# Exp I: Host specs + cProfile/torch.profiler fit() root cause, 3x3 DiffKV grid,
 │   │                                 #        River-SRP (22 streams), native-cat CatBoost (150/500), model-free drift, 300-batch 76K stress test
-│   ├── analyze_and_export.py         # Exact sign-permutation Wilcoxon + 24-way Holm (All-18, 13-Fam, NI-12) & Friedman
+│   ├── expJ_vldb_final_hardening.py  # Exp J: Exact Lee Eq. (8) CURE-Original + capacity-matched DualFIFO (256+768) + 10-threshold sweep,
+│   │                                 #        frozen DiffKV (1024, R=4) 6-stream held-out validation, bitwise weight-reuse fit() + residual DiffKV
+│   ├── analyze_and_export.py         # Exact sign-permutation Wilcoxon + 26-way Holm (All-18, 13-Fam, NI-12) & Friedman (16 & 34)
 │   └── generate_figures_and_tables.py# Auto-generates all 6 figures & 6 LaTeX tables directly from raw JSONs
 ├── docs/
 │   ├── corrected_theory.md           # Complete proofs & numerical verification notes
 │   └── colab_env_versions.txt        # Exact `pip freeze` from our NVIDIA L4 execution environment
-├── results/                          # Full unrounded JSON logs for Exp A–I + audit_stats.json
+├── results/                          # Full unrounded JSON logs for Exp A–J + audit_stats.json
 └── paper/                            # Official PVLDB Vol. 20 LaTeX template + compiled main.pdf
 ```
 
@@ -88,6 +90,10 @@ python scripts/expH_ccfa_rebuttal_suite.py --part all
 # Exp I: Host specs + cProfile/torch.profiler fit() root-cause breakdown, 3x3 DiffKV grid,
 #        River-SRP (22 streams), native-categorical CatBoost (150 & 500 trees), model-free drift, 300-batch 76K stress test
 python scripts/expI_vldb_systems_hardening.py --part all
+
+# Exp J: Exact Lee Eq. (8) CURE-Original + capacity-matched DualFIFO (256+768) + 10-threshold sweep,
+#        frozen DiffKV (1024, R=4) 6-stream held-out validation, bitwise weight-reuse fit() + residual DiffKV speedup
+python scripts/expJ_vldb_final_hardening.py --part all
 ```
 
 *(Note: Large binary `*_experts.npz` caches are excluded from the lightweight repository tarball to keep artifact download size small, and are regenerated locally whenever `expA_unified_benchmark.py` runs.)*

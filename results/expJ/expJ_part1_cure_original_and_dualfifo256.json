@@ -1,0 +1,1478 @@
+{
+  "cure_original_tau03_22_streams": {
+    "Rialto": {
+      "metrics": {
+        "acc": 0.768,
+        "f1": 0.7693769840953637,
+        "auc": 0.9731230753056341,
+        "nll": 0.6633089541765371,
+        "brier": 0.3040302454413314,
+        "ece": 0.01848287404358354
+      },
+      "mean_admission_rate": 0.5736666666666667,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "NOAA_Weather": {
+      "metrics": {
+        "acc": 0.8045,
+        "f1": 0.7739096707134737,
+        "auc": 0.8678676839281705,
+        "nll": 0.4201828673113168,
+        "brier": 0.2713373244756302,
+        "ece": 0.01401050221128097
+      },
+      "mean_admission_rate": 0.7141666666666667,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Electricity": {
+      "metrics": {
+        "acc": 0.802,
+        "f1": 0.7963661063154046,
+        "auc": 0.8872164741544003,
+        "nll": 0.43530844425145504,
+        "brier": 0.28159389268383433,
+        "ece": 0.04950836723495348
+      },
+      "mean_admission_rate": 0.5566666666666666,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Airlines": {
+      "metrics": {
+        "acc": 0.6181666666666666,
+        "f1": 0.609869623059867,
+        "auc": 0.6543048574309394,
+        "nll": 0.6512077067994696,
+        "brier": 0.45970244539864824,
+        "ece": 0.017599234986747158
+      },
+      "mean_admission_rate": 1.0,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "GasSensor_Drift": {
+      "metrics": {
+        "acc": 0.9291666666666667,
+        "f1": 0.9283673882071285,
+        "auc": 0.9965026629924433,
+        "nll": 0.2012024083066853,
+        "brier": 0.09534602271016314,
+        "ece": 0.0339537254924351
+      },
+      "mean_admission_rate": 0.29933333333333334,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "EEG_Eye_State": {
+      "metrics": {
+        "acc": 0.5833333333333334,
+        "f1": 0.5804195804195804,
+        "auc": 0.6109606069245836,
+        "nll": 1.3858570863261248,
+        "brier": 0.6724752404156527,
+        "ece": 0.2946845378097497
+      },
+      "mean_admission_rate": 0.43766666666666665,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "GesturePhase": {
+      "metrics": {
+        "acc": 0.4181666666666667,
+        "f1": 0.39848985886801186,
+        "auc": 0.7223759481461004,
+        "nll": 1.739265935416659,
+        "brier": 0.7878454942204004,
+        "ece": 0.2329810473090106
+      },
+      "mean_admission_rate": 0.9049999999999999,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Nomao": {
+      "metrics": {
+        "acc": 0.931,
+        "f1": 0.9176472959668658,
+        "auc": 0.9869476279032838,
+        "nll": 0.1773663011030803,
+        "brier": 0.10436292123582251,
+        "ece": 0.019853452396385175
+      },
+      "mean_admission_rate": 0.20099999999999998,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Covertype": {
+      "metrics": {
+        "acc": 0.6528333333333334,
+        "f1": 0.5091082062838412,
+        "auc": 0.8127772804472616,
+        "nll": 0.9938677790685657,
+        "brier": 0.5005285093655965,
+        "ece": 0.09474208827634034
+      },
+      "mean_admission_rate": 0.996,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Bank_Marketing": {
+      "metrics": {
+        "acc": 0.9671666666666666,
+        "f1": 0.5724787731370545,
+        "auc": 0.9616921751805472,
+        "nll": 0.07630770435811954,
+        "brier": 0.04541581713610672,
+        "ece": 0.0078103503395842745
+      },
+      "mean_admission_rate": 0.1371666666666667,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "ClickPred_KDD12": {
+      "metrics": {
+        "acc": 0.6445,
+        "f1": 0.531267151023944,
+        "auc": 0.5930843652542097,
+        "nll": 0.6075732680982703,
+        "brier": 0.42202281433054306,
+        "ece": 0.029688786112439775
+      },
+      "mean_admission_rate": 0.9723333333333333,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Phishing": {
+      "metrics": {
+        "acc": 0.9618333333333333,
+        "f1": 0.9614943024318758,
+        "auc": 0.9952741210929489,
+        "nll": 0.08885441474509771,
+        "brier": 0.053491840198214485,
+        "ece": 0.005221868909184071
+      },
+      "mean_admission_rate": 0.14866666666666667,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Insects_abrupt": {
+      "metrics": {
+        "acc": 0.618,
+        "f1": 0.6122644085109106,
+        "auc": 0.9086559452458632,
+        "nll": 0.9380055269852443,
+        "brier": 0.5101581783446406,
+        "ece": 0.04619130239524551
+      },
+      "mean_admission_rate": 0.9674999999999999,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_abrupt_imb": {
+      "metrics": {
+        "acc": 0.6526666666666666,
+        "f1": 0.5558154821693922,
+        "auc": 0.8992052539728963,
+        "nll": 0.8793242991983081,
+        "brier": 0.4711083030237357,
+        "ece": 0.02975259300186236
+      },
+      "mean_admission_rate": 0.9628333333333332,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_gradual": {
+      "metrics": {
+        "acc": 0.6293333333333333,
+        "f1": 0.5969730982049447,
+        "auc": 0.9124231873774337,
+        "nll": 0.9446088026770625,
+        "brier": 0.49157362195028054,
+        "ece": 0.05601266137837409
+      },
+      "mean_admission_rate": 0.7928333333333333,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_incremental": {
+      "metrics": {
+        "acc": 0.6345,
+        "f1": 0.6256353604562502,
+        "auc": 0.9207669893988952,
+        "nll": 0.8858884143576813,
+        "brier": 0.49495680847655377,
+        "ece": 0.08602091808825059
+      },
+      "mean_admission_rate": 1.0,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_incremental_abrupt": {
+      "metrics": {
+        "acc": 0.6103333333333333,
+        "f1": 0.6020458357403901,
+        "auc": 0.8999481391691404,
+        "nll": 0.94565539103287,
+        "brier": 0.5082490531498528,
+        "ece": 0.021196073593625714
+      },
+      "mean_admission_rate": 0.9383333333333334,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_incremental_reoccurring": {
+      "metrics": {
+        "acc": 0.5806666666666667,
+        "f1": 0.5733525107675274,
+        "auc": 0.8748518324330613,
+        "nll": 1.0972721314294935,
+        "brier": 0.5557473247076378,
+        "ece": 0.033661148422435325
+      },
+      "mean_admission_rate": 0.9728333333333333,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "House16H_IID": {
+      "metrics": {
+        "acc": 0.8755,
+        "f1": 0.8564647314598277,
+        "auc": 0.9482071162399328,
+        "nll": 0.2822116421314128,
+        "brier": 0.17563934319249822,
+        "ece": 0.009624268086038846
+      },
+      "mean_admission_rate": 0.445,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "stationary_iid",
+      "is_iid": true
+    },
+    "Magic_IID": {
+      "metrics": {
+        "acc": 0.8798333333333334,
+        "f1": 0.8630397160445427,
+        "auc": 0.9311257111790064,
+        "nll": 0.30149398812044687,
+        "brier": 0.18170342946986484,
+        "ece": 0.014377045790886125
+      },
+      "mean_admission_rate": 0.5326666666666666,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "stationary_iid",
+      "is_iid": true
+    },
+    "Phoneme_IID": {
+      "metrics": {
+        "acc": 0.8684705882352941,
+        "f1": 0.8478378174982507,
+        "auc": 0.9412044639201285,
+        "nll": 0.2894370950284808,
+        "brier": 0.1824876463813578,
+        "ece": 0.0250760701205078
+      },
+      "mean_admission_rate": 0.5378823529411766,
+      "max_dups": 0,
+      "mean_unique_rows": 1022.5882352941177,
+      "group": "stationary_iid",
+      "is_iid": true
+    },
+    "Elevators_IID": {
+      "metrics": {
+        "acc": 0.896,
+        "f1": 0.8765806511161803,
+        "auc": 0.9455515746236678,
+        "nll": 0.25552721725551364,
+        "brier": 0.1542819152679586,
+        "ece": 0.01112255201165578
+      },
+      "mean_admission_rate": 0.42849999999999994,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "stationary_iid",
+      "is_iid": true
+    }
+  },
+  "cure_original_norm05_22_streams": {
+    "Rialto": {
+      "metrics": {
+        "acc": 0.7758333333333334,
+        "f1": 0.7767599822075141,
+        "auc": 0.9746834812011682,
+        "nll": 0.6444512023402574,
+        "brier": 0.2959887720422869,
+        "ece": 0.021320585370510476
+      },
+      "mean_admission_rate": 0.24150000000000002,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "NOAA_Weather": {
+      "metrics": {
+        "acc": 0.8053333333333333,
+        "f1": 0.7743273098990965,
+        "auc": 0.8677838757466252,
+        "nll": 0.4191919145560251,
+        "brier": 0.2708586002288253,
+        "ece": 0.015237125055847707
+      },
+      "mean_admission_rate": 0.6636666666666666,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Electricity": {
+      "metrics": {
+        "acc": 0.8013333333333333,
+        "f1": 0.7957269692154374,
+        "auc": 0.8907662934458458,
+        "nll": 0.44380571272181774,
+        "brier": 0.2852329872361987,
+        "ece": 0.06169498936551673
+      },
+      "mean_admission_rate": 0.4578333333333333,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Airlines": {
+      "metrics": {
+        "acc": 0.6181666666666666,
+        "f1": 0.609869623059867,
+        "auc": 0.6543048574309394,
+        "nll": 0.6512077067994696,
+        "brier": 0.45970244539864824,
+        "ece": 0.017599234986747158
+      },
+      "mean_admission_rate": 1.0,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "GasSensor_Drift": {
+      "metrics": {
+        "acc": 0.9253333333333333,
+        "f1": 0.923511085876683,
+        "auc": 0.9957380793078784,
+        "nll": 0.22046020950768333,
+        "brier": 0.09948875579466157,
+        "ece": 0.040646762006057054
+      },
+      "mean_admission_rate": 0.15616666666666668,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "EEG_Eye_State": {
+      "metrics": {
+        "acc": 0.5746666666666667,
+        "f1": 0.5725319863996383,
+        "auc": 0.6011027013322523,
+        "nll": 1.3676582162328559,
+        "brier": 0.6842180778100168,
+        "ece": 0.2964487963859097
+      },
+      "mean_admission_rate": 0.4135,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "GesturePhase": {
+      "metrics": {
+        "acc": 0.4256666666666667,
+        "f1": 0.40626097016797413,
+        "auc": 0.7283527786089138,
+        "nll": 1.7099648000778953,
+        "brier": 0.7762513502489472,
+        "ece": 0.22451157191243332
+      },
+      "mean_admission_rate": 0.648,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Nomao": {
+      "metrics": {
+        "acc": 0.9283333333333333,
+        "f1": 0.9141885106797387,
+        "auc": 0.9856912940671116,
+        "nll": 0.18691745390742667,
+        "brier": 0.10964381662409513,
+        "ece": 0.02136755761026101
+      },
+      "mean_admission_rate": 0.18016666666666667,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Covertype": {
+      "metrics": {
+        "acc": 0.6828333333333333,
+        "f1": 0.5010338756377742,
+        "auc": 0.8252831555371465,
+        "nll": 0.8727495355204496,
+        "brier": 0.44795052753400555,
+        "ece": 0.017566040063052464
+      },
+      "mean_admission_rate": 0.31516666666666665,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Bank_Marketing": {
+      "metrics": {
+        "acc": 0.9671666666666666,
+        "f1": 0.553857041755131,
+        "auc": 0.9619227456436759,
+        "nll": 0.076305773313812,
+        "brier": 0.0453587892395325,
+        "ece": 0.008461780590034518
+      },
+      "mean_admission_rate": 0.12816666666666668,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "ClickPred_KDD12": {
+      "metrics": {
+        "acc": 0.6496666666666666,
+        "f1": 0.531217662493369,
+        "auc": 0.5916444664014312,
+        "nll": 0.6029605774525933,
+        "brier": 0.4177010322688476,
+        "ece": 0.027015269405644773
+      },
+      "mean_admission_rate": 0.948,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Phishing": {
+      "metrics": {
+        "acc": 0.9625,
+        "f1": 0.9621620980763463,
+        "auc": 0.9952777735010263,
+        "nll": 0.08891931126825606,
+        "brier": 0.0533306173393706,
+        "ece": 0.005863606836066052
+      },
+      "mean_admission_rate": 0.13783333333333334,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Insects_abrupt": {
+      "metrics": {
+        "acc": 0.6011666666666666,
+        "f1": 0.5964351033695362,
+        "auc": 0.901670321806503,
+        "nll": 0.9841016664034183,
+        "brier": 0.5289083771120665,
+        "ece": 0.03916675560001747
+      },
+      "mean_admission_rate": 0.5268333333333334,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_abrupt_imb": {
+      "metrics": {
+        "acc": 0.692,
+        "f1": 0.5380580625842928,
+        "auc": 0.9031125966996569,
+        "nll": 0.8302927205706753,
+        "brier": 0.43686921666306217,
+        "ece": 0.038935316779978406
+      },
+      "mean_admission_rate": 0.3861666666666667,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_gradual": {
+      "metrics": {
+        "acc": 0.5771666666666667,
+        "f1": 0.5523529434562479,
+        "auc": 0.8971379931447725,
+        "nll": 1.0878361424138117,
+        "brier": 0.5818367934574175,
+        "ece": 0.14074992078383664
+      },
+      "mean_admission_rate": 0.33449999999999996,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_incremental": {
+      "metrics": {
+        "acc": 0.613,
+        "f1": 0.6080090925487166,
+        "auc": 0.91581136406584,
+        "nll": 0.9386742223754548,
+        "brier": 0.5192497510802402,
+        "ece": 0.08400491721975338
+      },
+      "mean_admission_rate": 0.703,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_incremental_abrupt": {
+      "metrics": {
+        "acc": 0.6178333333333333,
+        "f1": 0.611637392315876,
+        "auc": 0.9000603961680143,
+        "nll": 0.9585179252944034,
+        "brier": 0.5073679105685113,
+        "ece": 0.03387628733018381
+      },
+      "mean_admission_rate": 0.5793333333333334,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_incremental_reoccurring": {
+      "metrics": {
+        "acc": 0.583,
+        "f1": 0.5742184830950875,
+        "auc": 0.8752951232889834,
+        "nll": 1.1092542409833117,
+        "brier": 0.5527242334790691,
+        "ece": 0.03272167294453432
+      },
+      "mean_admission_rate": 0.681,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "House16H_IID": {
+      "metrics": {
+        "acc": 0.8756666666666667,
+        "f1": 0.8563948379655089,
+        "auc": 0.9484572130731524,
+        "nll": 0.28223703706114467,
+        "brier": 0.17584569218555673,
+        "ece": 0.009951633598465811
+      },
+      "mean_admission_rate": 0.4166666666666667,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "stationary_iid",
+      "is_iid": true
+    },
+    "Magic_IID": {
+      "metrics": {
+        "acc": 0.8786666666666667,
+        "f1": 0.8618750287760357,
+        "auc": 0.9309889115085412,
+        "nll": 0.3034563826842843,
+        "brier": 0.18302346475892492,
+        "ece": 0.01790814399653522
+      },
+      "mean_admission_rate": 0.4848333333333333,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "stationary_iid",
+      "is_iid": true
+    },
+    "Phoneme_IID": {
+      "metrics": {
+        "acc": 0.8701176470588236,
+        "f1": 0.8490420929329306,
+        "auc": 0.9412327068442815,
+        "nll": 0.2894475307059869,
+        "brier": 0.18221429040636722,
+        "ece": 0.02480053003595518
+      },
+      "mean_admission_rate": 0.5023529411764706,
+      "max_dups": 0,
+      "mean_unique_rows": 1022.5882352941177,
+      "group": "stationary_iid",
+      "is_iid": true
+    },
+    "Elevators_IID": {
+      "metrics": {
+        "acc": 0.8963333333333333,
+        "f1": 0.8768213410393269,
+        "auc": 0.9458381469978824,
+        "nll": 0.25428924694300925,
+        "brier": 0.153046391046341,
+        "ece": 0.010475373279782211
+      },
+      "mean_admission_rate": 0.38199999999999995,
+      "max_dups": 0,
+      "mean_unique_rows": 1023.0,
+      "group": "stationary_iid",
+      "is_iid": true
+    }
+  },
+  "dualfifo_256_768_22_streams": {
+    "Rialto": {
+      "metrics": {
+        "acc": 0.7836666666666666,
+        "f1": 0.784758690993266,
+        "auc": 0.9755549907945174,
+        "nll": 0.628812022086349,
+        "brier": 0.29245517454843895,
+        "ece": 0.02814797334718954
+      },
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "NOAA_Weather": {
+      "metrics": {
+        "acc": 0.7813333333333333,
+        "f1": 0.7566183003251026,
+        "auc": 0.8518397094960829,
+        "nll": 0.4847352741092038,
+        "brier": 0.3075321005594191,
+        "ece": 0.04505521917400557
+      },
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Electricity": {
+      "metrics": {
+        "acc": 0.8028333333333333,
+        "f1": 0.794575205227271,
+        "auc": 0.891358047639389,
+        "nll": 0.442123532036424,
+        "brier": 0.28461140267313906,
+        "ece": 0.0784490076037465
+      },
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Airlines": {
+      "metrics": {
+        "acc": 0.5525,
+        "f1": 0.55194589397627,
+        "auc": 0.5314066599165026,
+        "nll": 1.5468255896878218,
+        "brier": 0.6767487080552684,
+        "ece": 0.2096202612927459
+      },
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "GasSensor_Drift": {
+      "metrics": {
+        "acc": 0.9366666666666666,
+        "f1": 0.9349474848114946,
+        "auc": 0.995018936164698,
+        "nll": 0.19761137530340894,
+        "brier": 0.09053600019373967,
+        "ece": 0.024644964826652765
+      },
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "EEG_Eye_State": {
+      "metrics": {
+        "acc": 0.621,
+        "f1": 0.6154314040000771,
+        "auc": 0.6634573987055192,
+        "nll": 1.6111873516232347,
+        "brier": 0.6454847326024189,
+        "ece": 0.29486240725140256
+      },
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "GesturePhase": {
+      "metrics": {
+        "acc": 0.45466666666666666,
+        "f1": 0.4277553357017122,
+        "auc": 0.7400103923154481,
+        "nll": 1.580926890210557,
+        "brier": 0.7465036336274846,
+        "ece": 0.2200321074751158
+      },
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Nomao": {
+      "metrics": {
+        "acc": 0.9413333333333334,
+        "f1": 0.9325794403812633,
+        "auc": 0.9838802724287525,
+        "nll": 0.15337125606860064,
+        "brier": 0.08682266645328318,
+        "ece": 0.012529476086277561
+      },
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Covertype": {
+      "metrics": {
+        "acc": 0.6655,
+        "f1": 0.517360484862336,
+        "auc": 0.8183214633634244,
+        "nll": 0.9511123366043,
+        "brier": 0.4790499492818539,
+        "ece": 0.06035522916338152
+      },
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Bank_Marketing": {
+      "metrics": {
+        "acc": 0.9513333333333334,
+        "f1": 0.6713288444957712,
+        "auc": 0.927404315466331,
+        "nll": 0.12060527727426491,
+        "brier": 0.07049580926248532,
+        "ece": 0.02410958122958316
+      },
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "ClickPred_KDD12": {
+      "metrics": {
+        "acc": 0.7385,
+        "f1": 0.5713112997177457,
+        "auc": 0.6447409854051502,
+        "nll": 0.5321084475938825,
+        "brier": 0.35300439408425366,
+        "ece": 0.06488369997870128
+      },
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Phishing": {
+      "metrics": {
+        "acc": 0.95,
+        "f1": 0.9494708531599412,
+        "auc": 0.9920364580002852,
+        "nll": 0.11499614207038708,
+        "brier": 0.06923256777474757,
+        "ece": 0.008909592653845666
+      },
+      "group": "non_insects_drifting",
+      "is_iid": false
+    },
+    "Insects_abrupt": {
+      "metrics": {
+        "acc": 0.5721666666666667,
+        "f1": 0.5706563790997153,
+        "auc": 0.8949531072178049,
+        "nll": 1.050162514060602,
+        "brier": 0.561195221092851,
+        "ece": 0.10500901593383741
+      },
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_abrupt_imb": {
+      "metrics": {
+        "acc": 0.6765,
+        "f1": 0.5637585124057065,
+        "auc": 0.9010646402870434,
+        "nll": 0.9048232299704955,
+        "brier": 0.4578608575284528,
+        "ece": 0.02638494570349382
+      },
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_gradual": {
+      "metrics": {
+        "acc": 0.6758333333333333,
+        "f1": 0.6530061352339591,
+        "auc": 0.9241657213449854,
+        "nll": 0.8693988766432755,
+        "brier": 0.44625059338641804,
+        "ece": 0.07133914389160678
+      },
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_incremental": {
+      "metrics": {
+        "acc": 0.649,
+        "f1": 0.6494465331830368,
+        "auc": 0.9279371219016023,
+        "nll": 0.7991054750152674,
+        "brier": 0.45901450619165646,
+        "ece": 0.026845239964962065
+      },
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_incremental_abrupt": {
+      "metrics": {
+        "acc": 0.5805,
+        "f1": 0.5807069523471424,
+        "auc": 0.8852819422682824,
+        "nll": 1.051595658356919,
+        "brier": 0.5566410020778332,
+        "ece": 0.07880684827616535
+      },
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "Insects_incremental_reoccurring": {
+      "metrics": {
+        "acc": 0.5745,
+        "f1": 0.5732645664480498,
+        "auc": 0.875672130363982,
+        "nll": 1.1859582860582387,
+        "brier": 0.5726446936958308,
+        "ece": 0.09254104930753138
+      },
+      "group": "insects_taxonomy",
+      "is_iid": false
+    },
+    "House16H_IID": {
+      "metrics": {
+        "acc": 0.8856666666666667,
+        "f1": 0.8664495942611483,
+        "auc": 0.9499410319082153,
+        "nll": 0.2722353715476246,
+        "brier": 0.16657258220553112,
+        "ece": 0.009036805514953117
+      },
+      "group": "stationary_iid",
+      "is_iid": true
+    },
+    "Magic_IID": {
+      "metrics": {
+        "acc": 0.8745,
+        "f1": 0.8613625240808969,
+        "auc": 0.9292385928461369,
+        "nll": 0.31395384834020873,
+        "brier": 0.18993915769593445,
+        "ece": 0.014971824181755113
+      },
+      "group": "stationary_iid",
+      "is_iid": true
+    },
+    "Phoneme_IID": {
+      "metrics": {
+        "acc": 0.8656470588235294,
+        "f1": 0.8467904662412176,
+        "auc": 0.9409737470749348,
+        "nll": 0.2958050644870232,
+        "brier": 0.1890880211569316,
+        "ece": 0.019499660403773156
+      },
+      "group": "stationary_iid",
+      "is_iid": true
+    },
+    "Elevators_IID": {
+      "metrics": {
+        "acc": 0.8948333333333334,
+        "f1": 0.8753718066206275,
+        "auc": 0.9476533442325079,
+        "nll": 0.2513588262619819,
+        "brier": 0.15076183261433385,
+        "ece": 0.018789342899317673
+      },
+      "group": "stationary_iid",
+      "is_iid": true
+    }
+  },
+  "tau_sensitivity_4_streams": {
+    "Rialto": {
+      "raw_tau": {
+        "0.0": {
+          "metrics": {
+            "acc": 0.7548333333333334,
+            "f1": 0.7563183330306822,
+            "auc": 0.97037916503134,
+            "nll": 0.7044246540677185,
+            "brier": 0.3236401991290611,
+            "ece": 0.022952029774431157
+          },
+          "mean_admission_rate": 1.0,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.1": {
+          "metrics": {
+            "acc": 0.7653333333333333,
+            "f1": 0.7667489891383231,
+            "auc": 0.9718997840699501,
+            "nll": 0.6800206982404793,
+            "brier": 0.3116943320001267,
+            "ece": 0.01977194365319592
+          },
+          "mean_admission_rate": 0.7000000000000001,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.2": {
+          "metrics": {
+            "acc": 0.764,
+            "f1": 0.7651507507550106,
+            "auc": 0.972628418654051,
+            "nll": 0.6710444993313639,
+            "brier": 0.3084656108370419,
+            "ece": 0.026465213585682507
+          },
+          "mean_admission_rate": 0.6305,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.3": {
+          "metrics": {
+            "acc": 0.768,
+            "f1": 0.7693769840953637,
+            "auc": 0.9731230753056341,
+            "nll": 0.6633089541765371,
+            "brier": 0.3040302454413314,
+            "ece": 0.01848287404358354
+          },
+          "mean_admission_rate": 0.5736666666666667,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.4": {
+          "metrics": {
+            "acc": 0.764,
+            "f1": 0.7649776127318809,
+            "auc": 0.9729291700204744,
+            "nll": 0.6683532088479408,
+            "brier": 0.30815932714176675,
+            "ece": 0.023597819328897585
+          },
+          "mean_admission_rate": 0.524,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.5": {
+          "metrics": {
+            "acc": 0.7713333333333333,
+            "f1": 0.7728133267534829,
+            "auc": 0.9742541047353832,
+            "nll": 0.651891283722605,
+            "brier": 0.3011424842608296,
+            "ece": 0.020126451071070292
+          },
+          "mean_admission_rate": 0.4916666666666667,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        }
+      },
+      "norm_tau": {
+        "0.2": {
+          "metrics": {
+            "acc": 0.773,
+            "f1": 0.774157907078149,
+            "auc": 0.9737942776240512,
+            "nll": 0.6573192643457564,
+            "brier": 0.303474970220043,
+            "ece": 0.01739244010062192
+          },
+          "mean_admission_rate": 0.5085000000000001,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.4": {
+          "metrics": {
+            "acc": 0.7743333333333333,
+            "f1": 0.7754348927896322,
+            "auc": 0.9746025610086221,
+            "nll": 0.6450570121874516,
+            "brier": 0.2963925792739015,
+            "ece": 0.019920516420027276
+          },
+          "mean_admission_rate": 0.32166666666666666,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.6": {
+          "metrics": {
+            "acc": 0.7863333333333333,
+            "f1": 0.7877237370058096,
+            "auc": 0.9755799262881494,
+            "nll": 0.6301161339234398,
+            "brier": 0.29027051574297996,
+            "ece": 0.01695395521078386
+          },
+          "mean_admission_rate": 0.09133333333333334,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.8": {
+          "metrics": {
+            "acc": 0.7755,
+            "f1": 0.7764757372199286,
+            "auc": 0.9751399784471314,
+            "nll": 0.643757011424137,
+            "brier": 0.2992590269523075,
+            "ece": 0.02941175936455137
+          },
+          "mean_admission_rate": 0.021333333333333333,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        }
+      }
+    },
+    "Electricity": {
+      "raw_tau": {
+        "0.0": {
+          "metrics": {
+            "acc": 0.805,
+            "f1": 0.8001786209569475,
+            "auc": 0.8898996617824788,
+            "nll": 0.45440917009592197,
+            "brier": 0.28568298379000856,
+            "ece": 0.06090677849966843
+          },
+          "mean_admission_rate": 1.0,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.1": {
+          "metrics": {
+            "acc": 0.8013333333333333,
+            "f1": 0.7961583835679031,
+            "auc": 0.8879265791866521,
+            "nll": 0.45943289213314636,
+            "brier": 0.28887055735784456,
+            "ece": 0.06784594822182524
+          },
+          "mean_admission_rate": 0.832,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.2": {
+          "metrics": {
+            "acc": 0.8033333333333333,
+            "f1": 0.7976911415808825,
+            "auc": 0.8895153744915825,
+            "nll": 0.4468796183480526,
+            "brier": 0.2855307054095489,
+            "ece": 0.061725661119481315
+          },
+          "mean_admission_rate": 0.6668333333333333,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.3": {
+          "metrics": {
+            "acc": 0.802,
+            "f1": 0.7963661063154046,
+            "auc": 0.8872164741544003,
+            "nll": 0.43530844425145504,
+            "brier": 0.28159389268383433,
+            "ece": 0.04950836723495348
+          },
+          "mean_admission_rate": 0.5566666666666666,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.4": {
+          "metrics": {
+            "acc": 0.7865,
+            "f1": 0.7819469988221563,
+            "auc": 0.8830003725816166,
+            "nll": 0.4630532605532884,
+            "brier": 0.30163668478601063,
+            "ece": 0.06985130898852673
+          },
+          "mean_admission_rate": 0.42216666666666675,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.5": {
+          "metrics": {
+            "acc": 0.7861666666666667,
+            "f1": 0.781964091145581,
+            "auc": 0.8879396966006838,
+            "nll": 0.44755165982346984,
+            "brier": 0.29281307914032384,
+            "ece": 0.06222577244202595
+          },
+          "mean_admission_rate": 0.33499999999999996,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        }
+      },
+      "norm_tau": {
+        "0.2": {
+          "metrics": {
+            "acc": 0.8031666666666667,
+            "f1": 0.7976693369307797,
+            "auc": 0.8910162890047482,
+            "nll": 0.44719722540317053,
+            "brier": 0.28426926997992547,
+            "ece": 0.06555699059481856
+          },
+          "mean_admission_rate": 0.7723333333333334,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.4": {
+          "metrics": {
+            "acc": 0.8101666666666667,
+            "f1": 0.8039671889150186,
+            "auc": 0.8899890719588394,
+            "nll": 0.43257165145631143,
+            "brier": 0.2798330958648563,
+            "ece": 0.057011531323748116
+          },
+          "mean_admission_rate": 0.553,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.6": {
+          "metrics": {
+            "acc": 0.802,
+            "f1": 0.7954206367538421,
+            "auc": 0.8952668017309341,
+            "nll": 0.4226220156910016,
+            "brier": 0.27448811223750386,
+            "ece": 0.053930596862130274
+          },
+          "mean_admission_rate": 0.3591666666666667,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.8": {
+          "metrics": {
+            "acc": 0.8076666666666666,
+            "f1": 0.801566467094424,
+            "auc": 0.8960099061769609,
+            "nll": 0.41544732510342647,
+            "brier": 0.26740882338552613,
+            "ece": 0.035152356439411045
+          },
+          "mean_admission_rate": 0.2526666666666667,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        }
+      }
+    },
+    "EEG_Eye_State": {
+      "raw_tau": {
+        "0.0": {
+          "metrics": {
+            "acc": 0.5998333333333333,
+            "f1": 0.5976597909389332,
+            "auc": 0.6274412274158966,
+            "nll": 1.2905357431320472,
+            "brier": 0.6496321657495252,
+            "ece": 0.27150820362345623
+          },
+          "mean_admission_rate": 1.0,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.1": {
+          "metrics": {
+            "acc": 0.5898333333333333,
+            "f1": 0.586717169309851,
+            "auc": 0.6163444811945374,
+            "nll": 1.3757643495991188,
+            "brier": 0.6660251744065127,
+            "ece": 0.2879331345337768
+          },
+          "mean_admission_rate": 0.634,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.2": {
+          "metrics": {
+            "acc": 0.5965,
+            "f1": 0.5929413918831908,
+            "auc": 0.6181732138235442,
+            "nll": 1.3725115634853498,
+            "brier": 0.6617097196225136,
+            "ece": 0.28318177679261813
+          },
+          "mean_admission_rate": 0.5165000000000001,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.3": {
+          "metrics": {
+            "acc": 0.5833333333333334,
+            "f1": 0.5804195804195804,
+            "auc": 0.6109606069245836,
+            "nll": 1.3858570863261248,
+            "brier": 0.6724752404156527,
+            "ece": 0.2946845378097497
+          },
+          "mean_admission_rate": 0.43766666666666665,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.4": {
+          "metrics": {
+            "acc": 0.5765,
+            "f1": 0.5747490884342547,
+            "auc": 0.6017856454518697,
+            "nll": 1.417483570447907,
+            "brier": 0.6871641945348126,
+            "ece": 0.29803928998302814
+          },
+          "mean_admission_rate": 0.35799999999999993,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.5": {
+          "metrics": {
+            "acc": 0.5731666666666667,
+            "f1": 0.5716159043408222,
+            "auc": 0.6019971479750094,
+            "nll": 1.4028179567685972,
+            "brier": 0.6872124212540723,
+            "ece": 0.3011773852938647
+          },
+          "mean_admission_rate": 0.2966666666666667,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        }
+      },
+      "norm_tau": {
+        "0.2": {
+          "metrics": {
+            "acc": 0.5925,
+            "f1": 0.589592663024663,
+            "auc": 0.6176846340045485,
+            "nll": 1.3296713141395913,
+            "brier": 0.6616364944544149,
+            "ece": 0.28179931054157853
+          },
+          "mean_admission_rate": 0.6068333333333333,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.4": {
+          "metrics": {
+            "acc": 0.5843333333333334,
+            "f1": 0.5812843389374002,
+            "auc": 0.6099827729958703,
+            "nll": 1.38435255414971,
+            "brier": 0.6706630661860639,
+            "ece": 0.2908247842575017
+          },
+          "mean_admission_rate": 0.4573333333333333,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.6": {
+          "metrics": {
+            "acc": 0.5376666666666666,
+            "f1": 0.5364451481258837,
+            "auc": 0.5743390349483758,
+            "nll": 1.5634404494053773,
+            "brier": 0.7600175595304757,
+            "ece": 0.3402015671342158
+          },
+          "mean_admission_rate": 0.296,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.8": {
+          "metrics": {
+            "acc": 0.5428333333333333,
+            "f1": 0.542776320080579,
+            "auc": 0.5775530978657687,
+            "nll": 1.5113150577924184,
+            "brier": 0.7433463794068875,
+            "ece": 0.3354088451343828
+          },
+          "mean_admission_rate": 0.19499999999999998,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        }
+      }
+    },
+    "Insects_abrupt": {
+      "raw_tau": {
+        "0.0": {
+          "metrics": {
+            "acc": 0.6146666666666667,
+            "f1": 0.6108550909773919,
+            "auc": 0.9092205996508409,
+            "nll": 0.9362808055191867,
+            "brier": 0.50951509483936,
+            "ece": 0.04231686400117827
+          },
+          "mean_admission_rate": 1.0,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.1": {
+          "metrics": {
+            "acc": 0.6138333333333333,
+            "f1": 0.6095273518240125,
+            "auc": 0.9093407751551111,
+            "nll": 0.9341929653759159,
+            "brier": 0.509383639661486,
+            "ece": 0.044643488180004305
+          },
+          "mean_admission_rate": 0.9931666666666666,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.2": {
+          "metrics": {
+            "acc": 0.6143333333333333,
+            "f1": 0.6094790402359291,
+            "auc": 0.9088309512211895,
+            "nll": 0.9367027418321231,
+            "brier": 0.5103615978652323,
+            "ece": 0.04306393868592325
+          },
+          "mean_admission_rate": 0.9801666666666667,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.3": {
+          "metrics": {
+            "acc": 0.618,
+            "f1": 0.6122644085109106,
+            "auc": 0.9086559452458632,
+            "nll": 0.9380055269852443,
+            "brier": 0.5101581783446406,
+            "ece": 0.04619130239524551
+          },
+          "mean_admission_rate": 0.9674999999999999,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.4": {
+          "metrics": {
+            "acc": 0.6198333333333333,
+            "f1": 0.61350087501701,
+            "auc": 0.9089347745757769,
+            "nll": 0.9365819861235419,
+            "brier": 0.509506560916186,
+            "ece": 0.04478493046245888
+          },
+          "mean_admission_rate": 0.9551666666666666,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.5": {
+          "metrics": {
+            "acc": 0.616,
+            "f1": 0.6097663176094489,
+            "auc": 0.9079143396115525,
+            "nll": 0.9432902650205073,
+            "brier": 0.5113159729229373,
+            "ece": 0.03864104009647905
+          },
+          "mean_admission_rate": 0.9293333333333335,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        }
+      },
+      "norm_tau": {
+        "0.2": {
+          "metrics": {
+            "acc": 0.6188333333333333,
+            "f1": 0.612953261735044,
+            "auc": 0.9089819751235738,
+            "nll": 0.9368937337422479,
+            "brier": 0.5095775244274714,
+            "ece": 0.04688230323137663
+          },
+          "mean_admission_rate": 0.9606666666666666,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.4": {
+          "metrics": {
+            "acc": 0.6141666666666666,
+            "f1": 0.6082389953985768,
+            "auc": 0.9058142287546199,
+            "nll": 0.9593943152236366,
+            "brier": 0.5161626876523813,
+            "ece": 0.04161641070749769
+          },
+          "mean_admission_rate": 0.7364999999999999,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.6": {
+          "metrics": {
+            "acc": 0.5978333333333333,
+            "f1": 0.5868376798905985,
+            "auc": 0.9023065527335713,
+            "nll": 0.9966903212874595,
+            "brier": 0.5329065231918162,
+            "ece": 0.06013811755801871
+          },
+          "mean_admission_rate": 0.22633333333333336,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        },
+        "0.8": {
+          "metrics": {
+            "acc": 0.5955,
+            "f1": 0.5739603380778179,
+            "auc": 0.9095889659685977,
+            "nll": 1.0179859348241014,
+            "brier": 0.5405157762500077,
+            "ece": 0.12324267563412952
+          },
+          "mean_admission_rate": 0.007500000000000001,
+          "max_dups": 0,
+          "mean_unique_rows": 1023.0
+        }
+      }
+    }
+  }
+}

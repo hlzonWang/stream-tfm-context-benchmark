@@ -285,12 +285,20 @@ class FaithfulCUREPolicy:
       - Hard invariant: lt_idx ∩ rec_idx == ∅ (zero duplicate rows).
     """
 
-    def __init__(self, budget: int = 1024, recent_keep: int = 256):
+    def __init__(
+        self,
+        budget: int = 1024,
+        recent_keep: int = 256,
+        entropy_threshold: Optional[float] = None,
+        normalize_entropy: bool = False,
+    ):
         if budget <= 0 or recent_keep < 0 or recent_keep >= budget:
             raise ValueError(f"Invalid FaithfulCURE params: budget={budget}, recent_keep={recent_keep}")
         self.budget = int(budget)
         self.recent_keep = int(recent_keep)
         self.lt_budget = self.budget - self.recent_keep
+        self.entropy_threshold = None if entropy_threshold is None else float(entropy_threshold)
+        self.normalize_entropy = bool(normalize_entropy)
         self.mean: Optional[np.ndarray] = None
         self.std: Optional[np.ndarray] = None
         self.lt_idx: List[int] = []
@@ -298,6 +306,7 @@ class FaithfulCUREPolicy:
         self.prev_rec_start: int = 0
         self.unique_row_counts: List[int] = []
         self.duplicate_counts: List[int] = []
+        self.admission_rates: List[float] = []
 
     def init_warmup(self, X0: np.ndarray, y0: np.ndarray) -> None:
         w0 = len(y0)
@@ -310,6 +319,7 @@ class FaithfulCUREPolicy:
         self.row_ent = {}
         self.unique_row_counts = []
         self.duplicate_counts = []
+        self.admission_rates = []
 
     def get_context_indices(self, n_hist: int) -> np.ndarray:
         rec_start = max(0, n_hist - self.recent_keep)
@@ -332,6 +342,8 @@ class FaithfulCUREPolicy:
     ) -> None:
         p = np.clip(np.asarray(probs_new, dtype=np.float64), 1e-6, 1.0)
         ent = -np.sum(p * np.log(p), axis=1)
+        if self.normalize_entropy and p.shape[1] > 1:
+            ent = ent / math.log(float(p.shape[1]))
         for offset, idx in enumerate(range(batch_start, batch_end)):
             self.row_ent[idx] = float(ent[offset])
 
@@ -343,12 +355,28 @@ class FaithfulCUREPolicy:
             return
 
         cand_ents = np.array([self.row_ent.get(i, 0.5) for i in cand_idx], dtype=np.float64)
-        thresh = float(np.median(cand_ents))
-        admitted = [i for i, e in zip(cand_idx, cand_ents) if e >= thresh]
-        if not admitted:
-            admitted = cand_idx
+        if self.entropy_threshold is None:
+            # Quantile variant (CURE-Quantile): causal top-50% median admission
+            thresh = float(np.median(cand_ents))
+            admitted = [i for i, e in zip(cand_idx, cand_ents) if e >= thresh]
+            if not admitted:
+                admitted = cand_idx
+        else:
+            # Exact Lee et al. (2026) Eq. (8): admit unconditionally while |L_t| < B_L,
+            # otherwise admit iff h(z^+) >= tau.
+            admitted = []
+            cur_lt_len = len(self.lt_idx)
+            for i, e in zip(cand_idx, cand_ents):
+                if cur_lt_len < self.lt_budget:
+                    admitted.append(i)
+                    cur_lt_len += 1
+                elif e >= self.entropy_threshold:
+                    admitted.append(i)
+        self.admission_rates.append(float(len(admitted)) / float(len(cand_idx)))
         for i in cand_idx:
             self.row_ent.pop(i, None)
+        if not admitted:
+            return
 
         existing = set(self.lt_idx)
         lt_arr = np.asarray(sorted(existing.union(admitted)), dtype=np.int64)
