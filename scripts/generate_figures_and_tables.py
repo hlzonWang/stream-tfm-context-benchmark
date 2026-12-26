@@ -364,7 +364,8 @@ def make_fig3():
 def make_fig4():
     micro = load("expC/expC_part1_micro.json")
     g1 = load("expG/expG_part1_kv_2x4_and_profiler.json")
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.9, 2.9), gridspec_kw={"wspace": 0.48})
+    j3 = load("expJ/expJ_part3_weight_reuse_systems.json")
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(9.6, 2.75), gridspec_kw={"width_ratios": [1.02, 1.05, 1.15], "wspace": 0.42})
 
     sc = micro["scaling_stages"]
     ws = [str(r["W"]) if r["W"] < 1024 else f"{r['W']//1024}K" for r in sc]
@@ -374,54 +375,84 @@ def make_fig4():
     vram_gib = [r["peak_vram_mb"] / 1024.0 for r in sc]
 
     ax1.bar(x, fit_ms, color=C_ORANGE, alpha=0.9, label="fit() (Host init+prep)")
-    ax1.bar(x, pred_ms, bottom=fit_ms, color=C_BLUE, alpha=0.88, label="predict() Forward (GPU)")
+    ax1.bar(x, pred_ms, bottom=fit_ms, color=C_BLUE, alpha=0.88, label="predict() (GPU)")
     ax1.set_xticks(x)
-    ax1.set_xticklabels(ws)
-    ax1.set_xlabel("Context Size $W$ ($D=20, C=6, B=250$)")
-    ax1.set_ylabel("Step Latency (ms)")
-    ax1.set_title("(a) Serving Latency & VRAM Scaling", fontsize=9.0)
+    ax1.set_xticklabels(ws, fontsize=6.6)
+    ax1.set_xlabel("Context $W$ ($D{=}20, C{=}6$)", fontsize=7.8)
+    ax1.set_ylabel("Step Latency (ms)", fontsize=7.8)
+    ax1.set_title("(a) Latency & VRAM Scaling", fontsize=8.4)
 
     ax1_r = ax1.twinx()
     ax1_r.spines["top"].set_visible(False)
     ax1_r.grid(False)
-    ax1_r.plot(x, vram_gib, "o-", color=C_RED, linewidth=1.6, markersize=4.4, label="Peak VRAM (GiB)")
-    ax1_r.set_ylabel("Peak GPU VRAM (GiB)", color=C_RED, labelpad=3)
+    ax1_r.plot(x, vram_gib, "o-", color=C_RED, linewidth=1.4, markersize=3.8, label="Peak VRAM (GiB)")
+    ax1_r.set_ylabel("VRAM (GiB)", color=C_RED, fontsize=7.6, labelpad=2)
     ax1_r.set_ylim(0, 3.25)
 
     h1, l1 = ax1.get_legend_handles_labels()
     h2, l2 = ax1_r.get_legend_handles_labels()
-    ax1.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=6.0, frameon=True, framealpha=0.94)
+    ax1.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=5.5, frameon=True, framealpha=0.94)
 
-    # Panel (b): Full 2x4 factorial separating lazy refresh (kv_off) from native kv_cache (kv_on)!
+    # Panel (b): 2x4 single-window KV factorial
     fac = g1["factorial_2x4"]
     series = [
-        ("Rialto Full (kv ON)", "Rialto", "FullGrowing", "kv_on", C_BLUE, "o", "-"),
-        ("Rialto Full (kv OFF)", "Rialto", "FullGrowing", "kv_off", C_CYAN, "s", "--"),
-        ("Elec. Full (kv ON)", "Electricity", "FullGrowing", "kv_on", C_RED, "D", "-"),
-        ("Elec. Full (kv OFF)", "Electricity", "FullGrowing", "kv_off", C_ORANGE, "^", "--"),
+        ("Rialto (kv ON)", "Rialto", "FullGrowing", "kv_on", C_BLUE, "o", "-"),
+        ("Rialto (kv OFF)", "Rialto", "FullGrowing", "kv_off", C_CYAN, "s", "--"),
+        ("Elec. (kv ON)", "Electricity", "FullGrowing", "kv_on", C_RED, "D", "-"),
+        ("Elec. (kv OFF)", "Electricity", "FullGrowing", "kv_off", C_ORANGE, "^", "--"),
     ]
     for label, st, pol, kv_key, col, mk, ls in series:
         rs = ["R1", "R2", "R4", "R8"]
         thr = [fac[st][pol][kv_key][rk]["latency"]["throughput_rows_per_s"] for rk in rs]
         acc = [100.0 * fac[st][pol][kv_key][rk]["metrics"]["acc"] for rk in rs]
-        ax2.plot(thr, acc, label=label, color=col, marker=mk, linestyle=ls, linewidth=1.55, markersize=4.5)
+        ax2.plot(thr, acc, label=label, color=col, marker=mk, linestyle=ls, linewidth=1.45, markersize=4.0)
         if kv_key == "kv_on" and st == "Rialto":
-            offsets_r = {"R1": (-10, 6), "R2": (0, 8), "R4": (0, 6), "R8": (-4, 6)}
+            offsets_r = {"R1": (-8, 5), "R2": (0, 6), "R4": (0, 5), "R8": (-4, 5)}
             for rk, tx, ay in zip(rs, thr, acc):
                 dx, dy = offsets_r[rk]
-                ax2.annotate(rk, (tx, ay), xytext=(dx, dy), textcoords="offset points", ha="center", fontsize=6.2, color=C_BLUE, fontweight="bold")
+                ax2.annotate(rk, (tx, ay), xytext=(dx, dy), textcoords="offset points", ha="center", fontsize=5.8, color=C_BLUE, fontweight="bold")
         if kv_key == "kv_on" and st == "Electricity":
-            offsets_e = {"R1": (-12, -10), "R2": (12, 6), "R4": (0, 6), "R8": (-6, 6)}
+            offsets_e = {"R1": (-10, -9), "R2": (10, 5), "R4": (0, 5), "R8": (-6, 5)}
             for rk, tx, ay in zip(rs, thr, acc):
                 dx, dy = offsets_e[rk]
-                ax2.annotate(rk, (tx, ay), xytext=(dx, dy), textcoords="offset points", ha="center", fontsize=6.2, color=C_RED, fontweight="bold")
+                ax2.annotate(rk, (tx, ay), xytext=(dx, dy), textcoords="offset points", ha="center", fontsize=5.8, color=C_RED, fontweight="bold")
 
-    ax2.set_xlabel("End-to-End Throughput (rows / sec)")
-    ax2.set_ylabel("Prequential Accuracy (%)")
+    ax2.set_xlabel("Throughput (rows / sec)", fontsize=7.8)
+    ax2.set_ylabel("Accuracy (%)", fontsize=7.8)
     ax2.set_ylim(75.8, 84.5)
     ax2.set_xlim(140, 1780)
-    ax2.set_title("(b) 2$\\times$4 KV-Cache vs. Lazy Refresh", fontsize=9.0)
-    ax2.legend(loc="lower center", ncol=2, fontsize=5.8, frameon=True, framealpha=0.95, columnspacing=0.6)
+    ax2.set_title("(b) Single-Window 2$\\times$4 KV", fontsize=8.4)
+    ax2.legend(loc="lower center", ncol=2, fontsize=5.3, frameon=True, framealpha=0.95, columnspacing=0.45)
+
+    # Panel (c): Exp J3 Weight Reuse + Residual DiffKV (3 streams, 4-way)
+    sts = [("Rialto", "Rialto"), ("EEG_Eye_State", "EEG-Eye"), ("Insects_gradual", "Ins-Grad")]
+    x3 = np.arange(len(sts))
+    bw = 0.20
+    cfgs = [
+        ("stateless_eager", "Stateless Eager", C_GRAY),
+        ("weight_reuse_eager", "Weight-Reuse (WR)", C_CYAN),
+        ("weight_reuse_diffkv_1024_R4", "WR + DiffKV (1K,4)", C_GREEN),
+        ("weight_reuse_unif_R4", "WR + Unif KV", C_RED),
+    ]
+    for ci, (ck, clbl, col) in enumerate(cfgs):
+        vals = [j3["streams"][sk][ck]["latency"]["throughput_rows_per_s"] for sk, _ in sts]
+        bars = ax3.bar(x3 + (ci - 1.5) * bw, vals, width=bw, color=col, alpha=0.90, label=clbl)
+        if ck == "weight_reuse_diffkv_1024_R4":
+            for bi, (sk, _) in enumerate(sts):
+                sp_res = vals[bi] / j3["streams"][sk]["weight_reuse_eager"]["latency"]["throughput_rows_per_s"]
+                ax3.text(x3[bi] + (ci - 1.5) * bw, vals[bi] + 10, f"{sp_res:.2f}x", ha="center", va="bottom", fontsize=5.5, color=C_DARK, fontweight="bold")
+        if ck == "weight_reuse_unif_R4":
+            for bi, (sk, _) in enumerate(sts):
+                da = 100.0 * (j3["streams"][sk][ck]["metrics"]["acc"] - j3["streams"][sk]["weight_reuse_eager"]["metrics"]["acc"])
+                if da < -5.0:
+                    ax3.text(x3[bi] + (ci - 1.5) * bw, vals[bi] + 10, f"{da:.0f}pp", ha="center", va="bottom", fontsize=5.3, color=C_RED, fontweight="bold")
+    ax3.set_xticks(x3)
+    ax3.set_xticklabels([lbl for _, lbl in sts], fontsize=7.0)
+    ax3.set_xlabel("MH6-FS Stream (Exp J3)", fontsize=7.8)
+    ax3.set_ylabel("Throughput (rows / sec)", fontsize=7.8)
+    ax3.set_ylim(0, 610)
+    ax3.set_title("(c) Weight Reuse + Residual DiffKV", fontsize=8.4)
+    ax3.legend(loc="upper right", fontsize=5.2, frameon=True, framealpha=0.94)
 
     save_fig(fig, "fig4_systems_anatomy_and_kvcache")
 
