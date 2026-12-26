@@ -450,9 +450,9 @@ def make_fig4():
     ax3.set_xticklabels([lbl for _, lbl in sts], fontsize=7.0)
     ax3.set_xlabel("MH6-FS Stream (Exp J3)", fontsize=7.8)
     ax3.set_ylabel("Throughput (rows / sec)", fontsize=7.8)
-    ax3.set_ylim(0, 610)
+    ax3.set_ylim(0, 680)
     ax3.set_title("(c) Weight Reuse + Residual DiffKV", fontsize=8.4)
-    ax3.legend(loc="upper right", fontsize=5.2, frameon=True, framealpha=0.94)
+    ax3.legend(loc="upper center", ncol=2, fontsize=4.8, frameon=True, framealpha=0.95, columnspacing=0.45, handlelength=1.1)
 
     save_fig(fig, "fig4_systems_anatomy_and_kvcache")
 
