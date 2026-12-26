@@ -1,0 +1,620 @@
+{
+  "river_srp_22_streams": {
+    "Rialto": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.2995,
+        "f1": 0.2821408602942774,
+        "auc": 0.7525314458329475,
+        "nll": 2.1558349236571153,
+        "brier": 0.8249192832212123,
+        "ece": 0.08402659505302475
+      },
+      "wall_s": 4.701517676000094
+    },
+    "NOAA_Weather": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.7806666666666666,
+        "f1": 0.7166449150250541,
+        "auc": 0.8270349507988287,
+        "nll": 0.4665438421051013,
+        "brier": 0.304281107352651,
+        "ece": 0.02806331312879077
+      },
+      "wall_s": 1.5950977280003826
+    },
+    "Electricity": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.7361666666666666,
+        "f1": 0.7129904458574667,
+        "auc": 0.7897343235431936,
+        "nll": 0.5366590867033249,
+        "brier": 0.35885209475855556,
+        "ece": 0.028862922403693578
+      },
+      "wall_s": 1.660650741000154
+    },
+    "Airlines": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.603,
+        "f1": 0.5836339353375228,
+        "auc": 0.6329512477378199,
+        "nll": 0.6650560014041477,
+        "brier": 0.47185454781733066,
+        "ece": 0.030180306564488005
+      },
+      "wall_s": 1.519639737000034
+    },
+    "GasSensor_Drift": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.5498333333333333,
+        "f1": 0.5439176860374789,
+        "auc": 0.8012922365535591,
+        "nll": 2.7449685163908866,
+        "brier": 0.6733633183156219,
+        "ece": 0.19568927411447135
+      },
+      "wall_s": 10.685836803999791
+    },
+    "EEG_Eye_State": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.7,
+        "f1": 0.6991442324835087,
+        "auc": 0.750031101659553,
+        "nll": 1.8826408153333694,
+        "brier": 0.5565557109458285,
+        "ece": 0.2789353318117709
+      },
+      "wall_s": 1.7146275099999002
+    },
+    "GesturePhase": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.402,
+        "f1": 0.335319821764846,
+        "auc": 0.680374840570742,
+        "nll": 2.0045867811773244,
+        "brier": 0.7787512329079606,
+        "ece": 0.20571728422716173
+      },
+      "wall_s": 4.0655162660000315
+    },
+    "Nomao": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.8291666666666667,
+        "f1": 0.7895593444530632,
+        "auc": 0.9250047968184751,
+        "nll": 0.33387873943914215,
+        "brier": 0.2160810692248686,
+        "ece": 0.06501426991751794
+      },
+      "wall_s": 5.924663975000385
+    },
+    "Covertype": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.5961666666666666,
+        "f1": 0.2528425620180053,
+        "auc": 0.7870853371972054,
+        "nll": 1.0391366692642985,
+        "brier": 0.5423389970085777,
+        "ece": 0.07100393975450969
+      },
+      "wall_s": 4.7097398689998045
+    },
+    "Bank_Marketing": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.9675,
+        "f1": 0.49174078780177893,
+        "auc": 0.7291115086463924,
+        "nll": 0.12756884626680917,
+        "brier": 0.059231280070346164,
+        "ece": 0.0076484434453907455
+      },
+      "wall_s": 1.5959792880003079
+    },
+    "ClickPred_KDD12": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.8311666666666667,
+        "f1": 0.4727249682945307,
+        "auc": 0.6006223372619709,
+        "nll": 0.44587551558856514,
+        "brier": 0.27673379298766787,
+        "ece": 0.023482771636552328
+      },
+      "wall_s": 1.5659449150002729
+    },
+    "Phishing": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.9381666666666667,
+        "f1": 0.9372037046654685,
+        "auc": 0.9847746278786174,
+        "nll": 0.19645916788596635,
+        "brier": 0.10515214189193055,
+        "ece": 0.06651261886935196
+      },
+      "wall_s": 2.4276602479999383
+    },
+    "Insects_abrupt": {
+      "group": "insects_taxonomy",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.5815,
+        "f1": 0.5808462271701164,
+        "auc": 0.8603763602190514,
+        "nll": 1.2438330165409306,
+        "brier": 0.574560417546853,
+        "ece": 0.03637817221285511
+      },
+      "wall_s": 4.441769054999895
+    },
+    "Insects_abrupt_imb": {
+      "group": "insects_taxonomy",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.6511666666666667,
+        "f1": 0.501397141814039,
+        "auc": 0.8319578173740853,
+        "nll": 1.0501607289680517,
+        "brier": 0.4996846855127793,
+        "ece": 0.07393144069432983
+      },
+      "wall_s": 4.6480269180001414
+    },
+    "Insects_gradual": {
+      "group": "insects_taxonomy",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.6516666666666666,
+        "f1": 0.6180491864258357,
+        "auc": 0.8878723408333399,
+        "nll": 1.014627981096021,
+        "brier": 0.4968495993356967,
+        "ece": 0.04644626318614709
+      },
+      "wall_s": 4.09180474599998
+    },
+    "Insects_incremental": {
+      "group": "insects_taxonomy",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.6076666666666667,
+        "f1": 0.6020104507994309,
+        "auc": 0.8947768369974091,
+        "nll": 1.0174314140549234,
+        "brier": 0.5360028167332246,
+        "ece": 0.047711552980872596
+      },
+      "wall_s": 4.514166097999805
+    },
+    "Insects_incremental_abrupt": {
+      "group": "insects_taxonomy",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.49833333333333335,
+        "f1": 0.49541386839441065,
+        "auc": 0.798447948085958,
+        "nll": 1.5092262915721797,
+        "brier": 0.6551301168379228,
+        "ece": 0.07700413325501829
+      },
+      "wall_s": 4.187772260999736
+    },
+    "Insects_incremental_reoccurring": {
+      "group": "insects_taxonomy",
+      "is_iid": false,
+      "metrics": {
+        "acc": 0.577,
+        "f1": 0.5796196825538612,
+        "auc": 0.8472120765956945,
+        "nll": 1.308291936667407,
+        "brier": 0.581647488228767,
+        "ece": 0.019178893112752927
+      },
+      "wall_s": 4.172917876999691
+    },
+    "House16H_IID": {
+      "group": "stationary_iid",
+      "is_iid": true,
+      "metrics": {
+        "acc": 0.8436666666666667,
+        "f1": 0.8052085867156134,
+        "auc": 0.8939214782759679,
+        "nll": 0.3688348999583795,
+        "brier": 0.229070600551303,
+        "ece": 0.027005574672383764
+      },
+      "wall_s": 1.9733985490001942
+    },
+    "Magic_IID": {
+      "group": "stationary_iid",
+      "is_iid": true,
+      "metrics": {
+        "acc": 0.8141666666666667,
+        "f1": 0.7775248559440188,
+        "auc": 0.8747724512811463,
+        "nll": 0.42747181122471933,
+        "brier": 0.27025742814336134,
+        "ece": 0.05432393360943027
+      },
+      "wall_s": 1.7064639979998901
+    },
+    "Phoneme_IID": {
+      "group": "stationary_iid",
+      "is_iid": true,
+      "metrics": {
+        "acc": 0.8425882352941176,
+        "f1": 0.8033210298154458,
+        "auc": 0.9116282881128317,
+        "nll": 0.3572315202173119,
+        "brier": 0.22581774359118129,
+        "ece": 0.052685680924998105
+      },
+      "wall_s": 1.0424341930001901
+    },
+    "Elevators_IID": {
+      "group": "stationary_iid",
+      "is_iid": true,
+      "metrics": {
+        "acc": 0.8218333333333333,
+        "f1": 0.7689261431536047,
+        "auc": 0.8363361002105614,
+        "nll": 0.42810145482585554,
+        "brier": 0.2681995193012408,
+        "ece": 0.024899548450453682
+      },
+      "wall_s": 2.147496449999835
+    }
+  },
+  "model_free_drift_22_streams": {
+    "Rialto": {
+      "group": "non_insects_drifting",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 0.0964807736189451,
+      "max_std_feature_shift": 0.6275127002207369,
+      "half_prior_js_nats": 3.335198333525243e-06,
+      "max_batch_prior_tv": 0.02399999999999998
+    },
+    "NOAA_Weather": {
+      "group": "non_insects_drifting",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 0.06200504992010413,
+      "max_std_feature_shift": 0.10903367625483112,
+      "half_prior_js_nats": 0.0010296215799527504,
+      "max_batch_prior_tv": 0.07999999999999999
+    },
+    "Electricity": {
+      "group": "non_insects_drifting",
+      "cap_mode": "prefix",
+      "mean_std_feature_shift": 4.26437236230715,
+      "max_std_feature_shift": 33.67145635167676,
+      "half_prior_js_nats": 0.0005088623014036309,
+      "max_batch_prior_tv": 0.368
+    },
+    "Airlines": {
+      "group": "non_insects_drifting",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 0.03544442589434649,
+      "max_std_feature_shift": 0.07278278331009506,
+      "half_prior_js_nats": 0.005127208740737597,
+      "max_batch_prior_tv": 0.21599999999999997
+    },
+    "GasSensor_Drift": {
+      "group": "non_insects_drifting",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 0.40456994231541427,
+      "max_std_feature_shift": 5.752054195088391,
+      "half_prior_js_nats": 0.02973642986922988,
+      "max_batch_prior_tv": 0.908
+    },
+    "EEG_Eye_State": {
+      "group": "non_insects_drifting",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 1.1773828086937035,
+      "max_std_feature_shift": 9.943727739463174,
+      "half_prior_js_nats": 0.0743395234178844,
+      "max_batch_prior_tv": 0.856
+    },
+    "GesturePhase": {
+      "group": "non_insects_drifting",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 0.0822974970050803,
+      "max_std_feature_shift": 0.39024353758335567,
+      "half_prior_js_nats": 0.01670913326306661,
+      "max_batch_prior_tv": 0.6880000000000001
+    },
+    "Nomao": {
+      "group": "non_insects_drifting",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 2.0846628374322336,
+      "max_std_feature_shift": 37.605864891810754,
+      "half_prior_js_nats": 0.05452742828025239,
+      "max_batch_prior_tv": 0.984
+    },
+    "Covertype": {
+      "group": "non_insects_drifting",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 30.882189994964346,
+      "max_std_feature_shift": 1000.0000000000001,
+      "half_prior_js_nats": 0.0005495112026155641,
+      "max_batch_prior_tv": 0.296
+    },
+    "Bank_Marketing": {
+      "group": "non_insects_drifting",
+      "cap_mode": "prefix",
+      "mean_std_feature_shift": 1.0267420276732055,
+      "max_std_feature_shift": 15.114061874006744,
+      "half_prior_js_nats": 3.975504554618763e-06,
+      "max_batch_prior_tv": 0.02800000000000001
+    },
+    "ClickPred_KDD12": {
+      "group": "non_insects_drifting",
+      "cap_mode": "prefix",
+      "mean_std_feature_shift": 0.023916376812233114,
+      "max_std_feature_shift": 0.041279257564757796,
+      "half_prior_js_nats": 1.9507037592762658e-05,
+      "max_batch_prior_tv": 0.05199999999999996
+    },
+    "Phishing": {
+      "group": "non_insects_drifting",
+      "cap_mode": "prefix",
+      "mean_std_feature_shift": 0.14240385874735265,
+      "max_std_feature_shift": 0.87144366081779,
+      "half_prior_js_nats": 9.49629243676307e-06,
+      "max_batch_prior_tv": 0.132
+    },
+    "Insects_abrupt": {
+      "group": "insects_taxonomy",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 0.06063178565113157,
+      "max_std_feature_shift": 0.15105862693132893,
+      "half_prior_js_nats": 0.010128840745330629,
+      "max_batch_prior_tv": 0.512
+    },
+    "Insects_abrupt_imb": {
+      "group": "insects_taxonomy",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 0.0926490071462798,
+      "max_std_feature_shift": 0.3192612050943278,
+      "half_prior_js_nats": 0.0037050222218696326,
+      "max_batch_prior_tv": 0.556
+    },
+    "Insects_gradual": {
+      "group": "insects_taxonomy",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 0.1753883157185564,
+      "max_std_feature_shift": 0.5079527296293915,
+      "half_prior_js_nats": 0.024045548396462044,
+      "max_batch_prior_tv": 0.9919999999999999
+    },
+    "Insects_incremental": {
+      "group": "insects_taxonomy",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 0.1121283644264178,
+      "max_std_feature_shift": 0.23664917242685657,
+      "half_prior_js_nats": 0.000559761799109818,
+      "max_batch_prior_tv": 0.132
+    },
+    "Insects_incremental_abrupt": {
+      "group": "insects_taxonomy",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 0.07429299865577592,
+      "max_std_feature_shift": 0.2462954192758985,
+      "half_prior_js_nats": 0.013195765549962869,
+      "max_batch_prior_tv": 0.968
+    },
+    "Insects_incremental_reoccurring": {
+      "group": "insects_taxonomy",
+      "cap_mode": "stride",
+      "mean_std_feature_shift": 0.10661100289156317,
+      "max_std_feature_shift": 0.3715325302861353,
+      "half_prior_js_nats": 0.018221178674628837,
+      "max_batch_prior_tv": 0.988
+    },
+    "House16H_IID": {
+      "group": "stationary_iid",
+      "cap_mode": "shuffled_iid",
+      "mean_std_feature_shift": 0.022455858439535806,
+      "max_std_feature_shift": 0.06872777313387897,
+      "half_prior_js_nats": 3.232289070949227e-05,
+      "max_batch_prior_tv": 0.048000000000000015
+    },
+    "Magic_IID": {
+      "group": "stationary_iid",
+      "cap_mode": "shuffled_iid",
+      "mean_std_feature_shift": 0.022298492283949055,
+      "max_std_feature_shift": 0.03493194966761289,
+      "half_prior_js_nats": 1.5193221432100129e-06,
+      "max_batch_prior_tv": 0.08400000000000002
+    },
+    "Phoneme_IID": {
+      "group": "stationary_iid",
+      "cap_mode": "shuffled_iid",
+      "mean_std_feature_shift": 0.03657558464390352,
+      "max_std_feature_shift": 0.07628699177350405,
+      "half_prior_js_nats": 4.7734655653636215e-06,
+      "max_batch_prior_tv": 0.136
+    },
+    "Elevators_IID": {
+      "group": "stationary_iid",
+      "cap_mode": "shuffled_iid",
+      "mean_std_feature_shift": 0.012665443004715298,
+      "max_std_feature_shift": 0.04871279682228598,
+      "half_prior_js_nats": 1.6286237622556519e-06,
+      "max_batch_prior_tv": 0.10399999999999998
+    }
+  },
+  "catboost_native_cat_6_streams": {
+    "Airlines": {
+      "n_cat_cols": 4,
+      "Full_NativeCat_iter150": {
+        "metrics": {
+          "acc": 0.6161666666666666,
+          "f1": 0.5750179051925781,
+          "auc": 0.6654385025384475,
+          "nll": 0.6574881829577941,
+          "brier": 0.46434538609608733,
+          "ece": 0.04687505408978719
+        },
+        "wall_s": 5.929479648999859
+      },
+      "Full_NativeCat_iter500": {
+        "metrics": {
+          "acc": 0.6056666666666667,
+          "f1": 0.5784713225097027,
+          "auc": 0.646993629267926,
+          "nll": 0.7072418347743102,
+          "brier": 0.4951649884919058,
+          "ece": 0.108607132033909
+        },
+        "wall_s": 42.76942820600016
+      }
+    },
+    "Bank_Marketing": {
+      "n_cat_cols": 9,
+      "Full_NativeCat_iter150": {
+        "metrics": {
+          "acc": 0.9685,
+          "f1": 0.6820835581970718,
+          "auc": 0.9592641180238078,
+          "nll": 0.07780584906894457,
+          "brier": 0.04660281488654518,
+          "ece": 0.004059408937511369
+        },
+        "wall_s": 5.583591951000017
+      },
+      "Full_NativeCat_iter500": {
+        "metrics": {
+          "acc": 0.9635,
+          "f1": 0.6495027019500613,
+          "auc": 0.9445111420305218,
+          "nll": 0.1105917783488989,
+          "brier": 0.057862176428613986,
+          "ece": 0.02069864963849484
+        },
+        "wall_s": 39.15809348799985
+      }
+    },
+    "Covertype": {
+      "n_cat_cols": 40,
+      "Full_NativeCat_iter150": {
+        "metrics": {
+          "acc": 0.7085,
+          "f1": 0.45091388323580117,
+          "auc": 0.828036232870866,
+          "nll": 0.8248186032603847,
+          "brier": 0.41869665619239255,
+          "ece": 0.025223600159497844
+        },
+        "wall_s": 18.934173281999847
+      },
+      "Full_NativeCat_iter500": {
+        "metrics": {
+          "acc": 0.7286666666666667,
+          "f1": 0.5144024847440034,
+          "auc": 0.8324860293603203,
+          "nll": 0.8159877550736249,
+          "brier": 0.40296837959591697,
+          "ece": 0.026923535879619195
+        },
+        "wall_s": 59.22326720399997
+      }
+    },
+    "Electricity": {
+      "n_cat_cols": 1,
+      "Full_NativeCat_iter150": {
+        "metrics": {
+          "acc": 0.7906666666666666,
+          "f1": 0.7827695179973839,
+          "auc": 0.8823753836843605,
+          "nll": 0.5251762726518646,
+          "brier": 0.31981792899396577,
+          "ece": 0.12263552931586519
+        },
+        "wall_s": 4.998280041999806
+      },
+      "Full_NativeCat_iter500": {
+        "metrics": {
+          "acc": 0.7943333333333333,
+          "f1": 0.7868807668700107,
+          "auc": 0.8895437269290863,
+          "nll": 0.8667440163129168,
+          "brier": 0.35690831715593874,
+          "ece": 0.1674798939520511
+        },
+        "wall_s": 32.14331047499991
+      }
+    },
+    "Nomao": {
+      "n_cat_cols": 29,
+      "Full_NativeCat_iter150": {
+        "metrics": {
+          "acc": 0.9158333333333334,
+          "f1": 0.8971547889329456,
+          "auc": 0.9866873655109515,
+          "nll": 0.21126998432102267,
+          "brier": 0.12339052404377651,
+          "ece": 0.030245781571485233
+        },
+        "wall_s": 26.138684337000086
+      },
+      "Full_NativeCat_iter500": {
+        "metrics": {
+          "acc": 0.9206666666666666,
+          "f1": 0.9035105797135724,
+          "auc": 0.9866802402633492,
+          "nll": 0.21396422468643198,
+          "brier": 0.12053461509138991,
+          "ece": 0.03445908824051918
+        },
+        "wall_s": 147.3005652400002
+      }
+    },
+    "Phishing": {
+      "n_cat_cols": 30,
+      "Full_NativeCat_iter150": {
+        "metrics": {
+          "acc": 0.9625,
+          "f1": 0.9620670576307326,
+          "auc": 0.9945011591619421,
+          "nll": 0.09469647467329029,
+          "brier": 0.0554268779039384,
+          "ece": 0.009899304392359757
+        },
+        "wall_s": 12.078568541000095
+      },
+      "Full_NativeCat_iter500": {
+        "metrics": {
+          "acc": 0.963,
+          "f1": 0.9625848750312355,
+          "auc": 0.9950450870110367,
+          "nll": 0.08912755183039099,
+          "brier": 0.05268748876317667,
+          "ece": 0.00571731301373441
+        },
+        "wall_s": 54.91482987499967
+      }
+    }
+  }
+}

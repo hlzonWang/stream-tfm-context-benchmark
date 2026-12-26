@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{Strictly causal multi-backbone comparison across 10 streams (6 non-Insects + 2 Insects = 8 drifting; 2 I.I.D.). All three TFMs use identical warmup-only causal preprocessing; TabDPT context is capped at $4{,}096$ rows across all 10 streams.}
+\caption{Strictly causal multi-checkpoint comparison across 10 streams (6 non-Insects + 2 Insects = 8 ordered streams; 2 I.I.D.). All three TFM checkpoints use identical warmup-only preprocessing; TabDPT \textsc{FullGrowing} is capped at $4{,}096$ rows (capped full-history inference).}
 \label{tab:backbones}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}

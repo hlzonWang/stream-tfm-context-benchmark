@@ -9,9 +9,9 @@ vldb_eab/
 ├── requirements.txt                  # Minimum compatible Python dependencies (exact freeze in docs/colab_env_versions.txt)
 ├── src/
 │   ├── streams.py                    # 26 real-world streams (warmup-only causal preprocessing; portable cache path)
-│   ├── policies.py                   # All 31 context policies (faithful Lee '26 CURE c_max/centroid, CURE-style,
-│   │                                 #   DualFIFO, directional ADWIN, Fixed-Share Theory, Hedge, AdaFS, Sparse-M2)
-│   ├── models.py                     # Instrumented CUDA-synchronized TFM & GBDT/ARF wrappers
+│   ├── policies.py                   # Context policies (Lee '26 CURE c_max/centroid, CURE-style, DualFIFO,
+│   │                                 #   directional ADWIN, Fixed-Share Theory, Hedge, AdaFS, Sparse-M2)
+│   ├── models.py                     # Instrumented CUDA-synchronized TFM & GBDT/ARF/SRP wrappers
 │   └── metrics.py                    # Exact unrounded Acc, F1, OvR AUC, NLL, Brier, ECE, DP dynamic regret
 ├── scripts/
 │   ├── expA_unified_benchmark.py     # Exp A+B: 22-stream causal benchmark + 30-aggregator replay (.json + .npz)
@@ -20,16 +20,18 @@ vldb_eab/
 │   ├── expC_long_streams_and_sys.py  # Exp C: Latency/VRAM anatomy, lazy KV-cache, 4x26K, batch, 5-seed
 │   ├── expD_multi_backbone.py        # Exp D: Aligned causal TabICLv2 / TabICLv1.1 / TabDPT
 │   ├── expE_regression_and_delay.py  # Exp E: Causal regression (obs/stripped) & true FIFO delay sweep
-│   ├── expF_mechanism_probes.py      # Exp F: Single-plane rotational scaling, pure recurrence, forensics
+│   ├── expF_mechanism_probes.py      # Exp F: Single-plane rotational scaling, pure recurrence, audits
 │   ├── expG_audit_supplements.py     # Exp G: 2x4 KV-cache + torch.profiler, isolated VRAM, 72-cfg ADWIN corners
-│   ├── expH_ccfa_rebuttal_suite.py   # Exp H: Faithful CURE (22 streams), repaired single-factor dup ablation,
+│   ├── expH_ccfa_rebuttal_suite.py   # Exp H: Lee '26 CURE (22 streams), single-factor dup ablation,
 │   │                                 #        multi-horizon DiffKV-R4, unstrided stride=1 26K, n_estimators=8 profiler
-│   ├── analyze_and_export.py         # Exact sign-permutation Wilcoxon + 23-way Holm (All-18, 13-Fam, NI-12) & Friedman
+│   ├── expI_vldb_systems_hardening.py# Exp I: Host specs + cProfile/torch.profiler fit() root cause, 3x3 DiffKV grid,
+│   │                                 #        River-SRP (22 streams), native-cat CatBoost (150/500), model-free drift, 300-batch 76K stress test
+│   ├── analyze_and_export.py         # Exact sign-permutation Wilcoxon + 24-way Holm (All-18, 13-Fam, NI-12) & Friedman
 │   └── generate_figures_and_tables.py# Auto-generates all 6 figures & 6 LaTeX tables directly from raw JSONs
 ├── docs/
 │   ├── corrected_theory.md           # Complete proofs & numerical verification notes
 │   └── colab_env_versions.txt        # Exact `pip freeze` from our NVIDIA L4 execution environment
-├── results/                          # Full unrounded JSON logs for Exp A–H + audit_stats.json
+├── results/                          # Full unrounded JSON logs for Exp A–I + audit_stats.json
 └── paper/                            # Official PVLDB Vol. 20 LaTeX template + compiled main.pdf
 ```
 
@@ -79,9 +81,13 @@ python scripts/expG_audit_supplements.py --part kv_2x4
 python scripts/expG_audit_supplements.py --part isolated_vram
 python scripts/expG_audit_supplements.py --part cure_adwin
 
-# Exp H: Faithful Lee '26 CURE (all 22 streams), repaired single-factor dup ablation,
+# Exp H: Lee '26 CURE (all 22 streams), single-factor dup ablation,
 #        multi-horizon differentiated KV-cache (DiffKV-R4), unstrided stride=1 26K, n_estimators=8 profiler
 python scripts/expH_ccfa_rebuttal_suite.py --part all
+
+# Exp I: Host specs + cProfile/torch.profiler fit() root-cause breakdown, 3x3 DiffKV grid,
+#        River-SRP (22 streams), native-categorical CatBoost (150 & 500 trees), model-free drift, 300-batch 76K stress test
+python scripts/expI_vldb_systems_hardening.py --part all
 ```
 
 *(Note: Large binary `*_experts.npz` caches are excluded from the lightweight repository tarball to keep artifact download size small, and are regenerated locally whenever `expA_unified_benchmark.py` runs.)*
@@ -90,4 +96,4 @@ python scripts/expH_ccfa_rebuttal_suite.py --part all
 - **TabICLv2**: `tabicl-classifier-v2-20260212.ckpt` (`n_estimators=4`)
 - **TabICLv1.1**: `tabicl-classifier-v1.1-20250506.ckpt` (`n_estimators=4`)
 - **TabDPT**: `tabdpt1_3.safetensors` (`context_size=min(N, 4096)`)
-- **Hardware & Environment**: NVIDIA L4 (24 GiB VRAM), CUDA, Python 3.12; exact package versions recorded in [`docs/colab_env_versions.txt`](docs/colab_env_versions.txt).
+- **Hardware & Environment**: Intel Xeon @ 2.20 GHz (12 vCPUs, 52.96 GiB RAM), NVIDIA L4 (24 GiB VRAM, driver 580.82.07, CUDA 13.0, PyTorch 2.14.1+cu130); exact package versions recorded in [`docs/colab_env_versions.txt`](docs/colab_env_versions.txt).

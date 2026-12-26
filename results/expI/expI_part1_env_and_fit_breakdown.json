@@ -1,0 +1,300 @@
+{
+  "host_env": {
+    "os": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "vcpus": 12,
+    "ram_gib": 52.96,
+    "gpu_name": "NVIDIA L4",
+    "cuda_version": "13.0",
+    "gpu_driver": "580.82.07",
+    "torch_version": "2.14.1+cu130",
+    "torch_num_threads": 6,
+    "omp_num_threads": "unset",
+    "mkl_num_threads": "unset"
+  },
+  "fit_breakdown": [
+    {
+      "W": 128,
+      "fit_wall_ms_mean3": 503.31071199995375,
+      "cuda_kernel_ms_mean3": 0.0,
+      "cuda_memcpy_ms_mean3": 32.25608133333324,
+      "cuda_sync_cpu_ms_mean3": 6.988673333333068,
+      "torch_cpu_ops_ms_mean3": 312.90018533333273,
+      "non_torch_python_ms_est": 190.41052666662102,
+      "cprofile_wall_ms": 577.2648909999134,
+      "cprofile_top_self": [
+        {
+          "self_ms": 249.8,
+          "cum_ms": 249.8,
+          "func": "~:0(<method 'uniform_' of 'torch._C.TensorBase' objects>)"
+        },
+        {
+          "self_ms": 39.35,
+          "cum_ms": 39.35,
+          "func": "~:0(<method 'to' of 'torch._C.TensorBase' objects>)"
+        },
+        {
+          "self_ms": 38.86,
+          "cum_ms": 51.0,
+          "func": "serialization.py:2113(load_tensor)"
+        },
+        {
+          "self_ms": 21.51,
+          "cum_ms": 25.33,
+          "func": "_data.py:3463(_yeo_johnson_transform)"
+        },
+        {
+          "self_ms": 13.25,
+          "cum_ms": 20.22,
+          "func": "_methods.py:148(_var)"
+        },
+        {
+          "self_ms": 8.84,
+          "cum_ms": 13.39,
+          "func": "~:0(<built-in method builtins.isinstance>)"
+        },
+        {
+          "self_ms": 7.95,
+          "cum_ms": 7.95,
+          "func": "~:0(<method 'copy_' of 'torch._C.TensorBase' objects>)"
+        },
+        {
+          "self_ms": 7.84,
+          "cum_ms": 22.14,
+          "func": "module.py:2350(_load_from_state_dict)"
+        }
+      ],
+      "cprofile_top_cum_fit": [
+        {
+          "self_ms": 0.06,
+          "cum_ms": 301.51,
+          "func": "tabicl.py:137(__init__)"
+        },
+        {
+          "self_ms": 0.11,
+          "cum_ms": 275.58,
+          "func": "encoders.py:76(__init__)"
+        },
+        {
+          "self_ms": 0.69,
+          "cum_ms": 186.76,
+          "func": "transformer.py:745(__init__)"
+        },
+        {
+          "self_ms": 0.05,
+          "cum_ms": 73.23,
+          "func": "preprocessing.py:984(fit)"
+        },
+        {
+          "self_ms": 0.05,
+          "cum_ms": 69.63,
+          "func": "preprocessing.py:655(fit)"
+        },
+        {
+          "self_ms": 0.01,
+          "cum_ms": 65.67,
+          "func": "_data.py:3302(fit_transform)"
+        },
+        {
+          "self_ms": 0.3,
+          "cum_ms": 65.66,
+          "func": "_data.py:3322(_fit)"
+        },
+        {
+          "self_ms": 21.51,
+          "cum_ms": 25.33,
+          "func": "_data.py:3463(_yeo_johnson_transform)"
+        }
+      ]
+    },
+    {
+      "W": 1024,
+      "fit_wall_ms_mean3": 522.545568333347,
+      "cuda_kernel_ms_mean3": 0.0,
+      "cuda_memcpy_ms_mean3": 32.199659333332825,
+      "cuda_sync_cpu_ms_mean3": 6.633206333333471,
+      "torch_cpu_ops_ms_mean3": 314.82942066666664,
+      "non_torch_python_ms_est": 207.71614766668034,
+      "cprofile_wall_ms": 590.6973879999668,
+      "cprofile_top_self": [
+        {
+          "self_ms": 236.59,
+          "cum_ms": 236.59,
+          "func": "~:0(<method 'uniform_' of 'torch._C.TensorBase' objects>)"
+        },
+        {
+          "self_ms": 44.31,
+          "cum_ms": 48.38,
+          "func": "_data.py:3463(_yeo_johnson_transform)"
+        },
+        {
+          "self_ms": 39.56,
+          "cum_ms": 39.56,
+          "func": "~:0(<method 'to' of 'torch._C.TensorBase' objects>)"
+        },
+        {
+          "self_ms": 39.0,
+          "cum_ms": 51.12,
+          "func": "serialization.py:2113(load_tensor)"
+        },
+        {
+          "self_ms": 14.05,
+          "cum_ms": 21.82,
+          "func": "_methods.py:148(_var)"
+        },
+        {
+          "self_ms": 8.68,
+          "cum_ms": 13.11,
+          "func": "~:0(<built-in method builtins.isinstance>)"
+        },
+        {
+          "self_ms": 8.13,
+          "cum_ms": 80.13,
+          "func": "_data.py:3509(_neg_log_likelihood)"
+        },
+        {
+          "self_ms": 8.01,
+          "cum_ms": 8.01,
+          "func": "~:0(<method 'copy_' of 'torch._C.TensorBase' objects>)"
+        }
+      ],
+      "cprofile_top_cum_fit": [
+        {
+          "self_ms": 0.06,
+          "cum_ms": 289.57,
+          "func": "tabicl.py:137(__init__)"
+        },
+        {
+          "self_ms": 0.11,
+          "cum_ms": 264.33,
+          "func": "encoders.py:76(__init__)"
+        },
+        {
+          "self_ms": 0.68,
+          "cum_ms": 181.57,
+          "func": "transformer.py:745(__init__)"
+        },
+        {
+          "self_ms": 0.04,
+          "cum_ms": 100.61,
+          "func": "preprocessing.py:984(fit)"
+        },
+        {
+          "self_ms": 0.04,
+          "cum_ms": 96.85,
+          "func": "preprocessing.py:655(fit)"
+        },
+        {
+          "self_ms": 0.01,
+          "cum_ms": 91.79,
+          "func": "_data.py:3302(fit_transform)"
+        },
+        {
+          "self_ms": 0.29,
+          "cum_ms": 91.78,
+          "func": "_data.py:3322(_fit)"
+        },
+        {
+          "self_ms": 44.31,
+          "cum_ms": 48.38,
+          "func": "_data.py:3463(_yeo_johnson_transform)"
+        }
+      ]
+    },
+    {
+      "W": 8192,
+      "fit_wall_ms_mean3": 715.7073286666673,
+      "cuda_kernel_ms_mean3": 0.0,
+      "cuda_memcpy_ms_mean3": 32.05321733333287,
+      "cuda_sync_cpu_ms_mean3": 6.61540066666647,
+      "torch_cpu_ops_ms_mean3": 289.93204500000047,
+      "non_torch_python_ms_est": 425.77528366666684,
+      "cprofile_wall_ms": 1211.9766590000154,
+      "cprofile_top_self": [
+        {
+          "self_ms": 240.66,
+          "cum_ms": 240.66,
+          "func": "~:0(<method 'uniform_' of 'torch._C.TensorBase' objects>)"
+        },
+        {
+          "self_ms": 226.19,
+          "cum_ms": 231.76,
+          "func": "_data.py:3463(_yeo_johnson_transform)"
+        },
+        {
+          "self_ms": 40.01,
+          "cum_ms": 52.62,
+          "func": "serialization.py:2113(load_tensor)"
+        },
+        {
+          "self_ms": 39.86,
+          "cum_ms": 39.86,
+          "func": "~:0(<method 'to' of 'torch._C.TensorBase' objects>)"
+        },
+        {
+          "self_ms": 19.3,
+          "cum_ms": 279.54,
+          "func": "_data.py:3509(_neg_log_likelihood)"
+        },
+        {
+          "self_ms": 18.5,
+          "cum_ms": 31.07,
+          "func": "_methods.py:148(_var)"
+        },
+        {
+          "self_ms": 17.06,
+          "cum_ms": 17.06,
+          "func": "~:0(<method 'reduce' of 'numpy.ufunc' objects>)"
+        },
+        {
+          "self_ms": 8.91,
+          "cum_ms": 13.41,
+          "func": "~:0(<built-in method builtins.isinstance>)"
+        }
+      ],
+      "cprofile_top_cum_fit": [
+        {
+          "self_ms": 0.05,
+          "cum_ms": 320.0,
+          "func": "preprocessing.py:984(fit)"
+        },
+        {
+          "self_ms": 0.05,
+          "cum_ms": 314.59,
+          "func": "preprocessing.py:655(fit)"
+        },
+        {
+          "self_ms": 0.01,
+          "cum_ms": 300.1,
+          "func": "_data.py:3302(fit_transform)"
+        },
+        {
+          "self_ms": 0.38,
+          "cum_ms": 300.1,
+          "func": "_data.py:3322(_fit)"
+        },
+        {
+          "self_ms": 0.06,
+          "cum_ms": 293.31,
+          "func": "tabicl.py:137(__init__)"
+        },
+        {
+          "self_ms": 0.11,
+          "cum_ms": 267.51,
+          "func": "encoders.py:76(__init__)"
+        },
+        {
+          "self_ms": 226.19,
+          "cum_ms": 231.76,
+          "func": "_data.py:3463(_yeo_johnson_transform)"
+        },
+        {
+          "self_ms": 0.71,
+          "cum_ms": 184.79,
+          "func": "transformer.py:745(__init__)"
+        }
+      ]
+    }
+  ]
+}

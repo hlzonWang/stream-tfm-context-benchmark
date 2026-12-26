@@ -373,7 +373,7 @@ def make_fig4():
     pred_ms = [r["pred_total_ms"] for r in sc]
     vram_gib = [r["peak_vram_mb"] / 1024.0 for r in sc]
 
-    ax1.bar(x, fit_ms, color=C_ORANGE, alpha=0.9, label="fit() (~94% Host CPU)")
+    ax1.bar(x, fit_ms, color=C_ORANGE, alpha=0.9, label="fit() (Host init+prep)")
     ax1.bar(x, pred_ms, bottom=fit_ms, color=C_BLUE, alpha=0.88, label="predict() Forward (GPU)")
     ax1.set_xticks(x)
     ax1.set_xticklabels(ws)
@@ -633,6 +633,7 @@ def export_all_tables(extra: Dict):
         ("MH7-CovOnly-FS (+CovMem)$^{\\S}$", "Bank7_CovOnly_FS_Theory"),
         ("group", "Non-TFM Online \\& Multi-Horizon GBDT Baselines"),
         ("River ARF (10 trees)", "River_ARF"),
+        ("River SRP (10 models)", "River_SRP"),
         ("LightGBM-Full", "LGBM_Full"),
         ("LightGBM-W1024", "LGBM_W1024"),
         ("MH6-LightGBM-FS", "MH_LGBM_FS"),
@@ -644,7 +645,7 @@ def export_all_tables(extra: Dict):
     lines = [
         "\\begin{table*}[t]",
         "\\centering",
-        "\\caption{Unified strictly-causal 22-stream classification benchmark (30 policies shown, including faithful Lee et al.\\ \\textsc{CURE} ($c_{\\max}$/centroid), \\textsc{LightGBM-Full}, and \\textsc{CatBoost-Full}; pre-execution \\textsc{MH6-Sparse-M2} is evaluated at 26K in Table~\\ref{tab:long26k}; TabICLv2, warmup $=1{,}000$, $B=250$, 24 batches; Phoneme $=17$). Stratified into 12 independent non-Insects domains, 6 Insects drift-taxonomy streams, all 18 drifting streams, 13-family equal-weighted mean, and 4 stationary I.I.D.\\ controls. Markers on All-18 show exact two-sided sign-permutation Wilcoxon tests of \\textsc{MH6-FS (Theory)} vs.\\ each baseline after 23-way Holm--Bonferroni correction ($^{*}p_{\\text{Holm}}<0.05$, $^{\\dagger}p_{\\text{Holm}}<0.01$, $^{\\ddagger}p_{\\text{Holm}}<0.001$; \\textsc{W1024} GBDT rows shown for reference outside the 23-way set). $^{\\S}$Batch-transductive retrieval using unlabeled current-batch $X_t$ statistics (Section~\\ref{sec:exp_agg}). Best column value in \\textbf{bold}.}",
+        "\\caption{Unified strictly-causal 22-stream classification benchmark (31 policies shown, including Lee et al.\\ \\textsc{CURE} ($c_{\\max}$/centroid), \\textsc{River SRP}, \\textsc{LightGBM-Full}, and \\textsc{CatBoost-Full}; pre-execution \\textsc{MH6-Sparse-M2} is evaluated at 26K in Table~\\ref{tab:long26k}; TabICLv2, warmup $=1{,}000$, $B=250$, 24 batches; Phoneme $=17$). Stratified into 12 non-Insects domains, 6 Insects streams, all 18 ordered streams, 13-family equal-weighted mean, and 4 stationary I.I.D.\\ controls. Markers on All-18 show exact two-sided sign-permutation Wilcoxon tests of \\textsc{MH6-FS (Theory)} vs.\\ each baseline after 24-way Holm--Bonferroni correction ($^{*}p_{\\text{Holm}}<0.05$, $^{\\dagger}p_{\\text{Holm}}<0.01$, $^{\\ddagger}p_{\\text{Holm}}<0.001$; \\textsc{W1024} GBDT rows shown for reference outside the 24-way family). $^{\\S}$Batch-transductive retrieval using unlabeled current-batch $X_t$ statistics (Section~\\ref{sec:exp_agg}). Best column value in \\textbf{bold}.}",
         "\\label{tab:main_22}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{3.6pt}",
@@ -718,16 +719,16 @@ def export_all_tables(extra: Dict):
     t2 = [
         "\\begin{table*}[t]",
         "\\centering",
-        f"\\caption{{True standalone end-to-end 26K-row streaming evaluation (100 batches $=25{{,}}000$ test rows per stream; \\textsc{{Electricity-26K}} is a contiguous prefix, while \\textsc{{Rialto}}/$3.16\\times$, \\textsc{{Covertype}}/$4.25\\times$, and \\textsc{{Insects-26K}}/$3.08\\times$ use reduced-stride sampling; CUDA-synchronized wall-clock latency and per-policy peak allocated GPU VRAM in GiB). \\textsc{{Bounded3-FS}} cuts peak VRAM by ${min(vram_ratios):.1f}\\times$--${max(vram_ratios):.1f}\\times$ vs.\\ \\textsc{{FullGrowing}}; \\textsc{{MH6-Sparse-M2}} runs ${min(sp_ratios):.2f}\\times$--${max(sp_ratios):.2f}\\times$ faster than \\textsc{{MH6-FS}} end-to-end and ${ins_full_sp:.2f}\\times$ faster than \\textsc{{FullGrowing}} on \\textsc{{Insects-26K}} (while retaining unbounded peak VRAM due to periodic \\textsc{{Full}} probes). $^{{*}}$Subprocess-isolated profiling (Exp~G2) confirms $0.00$\\,GiB GPU VRAM for CPU GBDTs.}}",
+        f"\\caption{{Standalone end-to-end 26K-row streaming evaluation (13 of 15 executed policies shown; \\textsc{{Bounded3-Equal}} and \\textsc{{Bounded4-FS}} are in the artifact; 100 batches $=25{{,}}000$ test rows/stream; \\textsc{{Electricity-26K}} is a contiguous prefix, while \\textsc{{Rialto}}/$3.16\\times$, \\textsc{{Covertype}}/$4.25\\times$, and \\textsc{{Insects-26K}}/$3.08\\times$ use reduced-stride sampling; CUDA-synchronized wall-clock latency, final-10-batch mean \\textbf{{Last10(s)}}, and peak allocated GPU VRAM in GiB). \\textsc{{Bounded3-FS}} cuts peak VRAM by ${min(vram_ratios):.1f}\\times$--${max(vram_ratios):.1f}\\times$ vs.\\ \\textsc{{FullGrowing}}; \\textsc{{MH6-Sparse-M2}} runs ${min(sp_ratios):.2f}\\times$--${max(sp_ratios):.2f}\\times$ faster than \\textsc{{MH6-FS}} and costs only $+11.8\\%$ mean latency vs.\\ \\textsc{{FullGrowing}} for $+3.95$\\,pp (still $O(t)$ peak VRAM due to periodic \\textsc{{Full}} probes). $^{{*}}$Subprocess-isolated profiling (Exp~G2) confirms $0.00$\\,GiB GPU VRAM for CPU GBDTs.}}",
         "\\label{tab:long26k}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{3.3pt}",
         "\\renewcommand{\\arraystretch}{0.90}",
         "\\begin{tabular}{l cc cc cc cc cccc}",
         "\\toprule",
-        " & \\multicolumn{2}{c}{\\textbf{Rialto-26K}} & \\multicolumn{2}{c}{\\textbf{Elec.-26K}} & \\multicolumn{2}{c}{\\textbf{Covertype-26K}} & \\multicolumn{2}{c}{\\textbf{Insects-26K}} & \\multicolumn{4}{c}{\\textbf{4-Stream Mean (True End-to-End)}} \\\\",
+        " & \\multicolumn{2}{c}{\\textbf{Rialto-26K}} & \\multicolumn{2}{c}{\\textbf{Elec.-26K}} & \\multicolumn{2}{c}{\\textbf{Covertype-26K}} & \\multicolumn{2}{c}{\\textbf{Insects-26K}} & \\multicolumn{4}{c}{\\textbf{4-Stream Mean (End-to-End)}} \\\\",
         "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}\\cmidrule(lr){8-9}\\cmidrule(lr){10-13}",
-        "\\textbf{Policy} & Acc & Tot(s) & Acc & Tot(s) & Acc & Tot(s) & Acc & Tot(s) & Acc$\\uparrow$ & NLL$\\downarrow$ & Tail10(s)$\\downarrow$ & VRAM(GiB)$\\downarrow$ \\\\",
+        "\\textbf{Policy} & Acc & Tot(s) & Acc & Tot(s) & Acc & Tot(s) & Acc & Tot(s) & Acc$\\uparrow$ & NLL$\\downarrow$ & Last10(s)$\\downarrow$ & VRAM(GiB)$\\downarrow$ \\\\",
         "\\midrule",
     ]
     for lbl, pk in pols_26k:
@@ -759,7 +760,7 @@ def export_all_tables(extra: Dict):
     t3 = [
         "\\begin{table}[t]",
         "\\centering",
-        "\\caption{Strictly causal multi-backbone comparison across 10 streams (6 non-Insects + 2 Insects = 8 drifting; 2 I.I.D.). All three TFMs use identical warmup-only causal preprocessing; TabDPT context is capped at $4{,}096$ rows across all 10 streams.}",
+        "\\caption{Strictly causal multi-checkpoint comparison across 10 streams (6 non-Insects + 2 Insects = 8 ordered streams; 2 I.I.D.). All three TFM checkpoints use identical warmup-only preprocessing; TabDPT \\textsc{FullGrowing} is capped at $4{,}096$ rows (capped full-history inference).}",
         "\\label{tab:backbones}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{3.0pt}",
