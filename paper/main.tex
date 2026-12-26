@@ -1,0 +1,428 @@
+\documentclass[sigconf, nonacm]{acmart}
+%%% do not modify the following VLDB block %%%
+\usepackage{pvldb}
+%%% do not modify the following VLDB block %%%
+
+\renewcommand\vldbdoi{XX.XX/XXX.XX}
+\renewcommand\vldbpages{XXX-XXX}
+\renewcommand\vldbavailabilityurl{https://github.com/hlzonWang/stream-tfm-context-benchmark}
+
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage[breakable]{tcolorbox}
+\emergencystretch=2.2em
+\setlength{\textfloatsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{3.5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{3pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{3pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{1.5pt}
+\setlength{\belowcaptionskip}{0.5pt}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+
+\tcbset{
+  takeawaybox/.style={
+    colback=gray!6,
+    colframe=black!45,
+    boxrule=0.5pt,
+    arc=2pt,
+    left=5pt,
+    right=5pt,
+    top=2pt,
+    bottom=2pt,
+    fonttitle=\bfseries\small,
+  }
+}
+
+\begin{document}
+
+\title[Context Management for Tabular Foundation Models on Evolving Streams]{Context Management for Tabular Foundation Models on Evolving Data Streams: An Experimental Evaluation and Systems Analysis [Experiment, Analysis \& Benchmark]}
+
+\author{Honglin Wang}
+\affiliation{%
+  \department{School of Computer Science and Technology}
+  \institution{University of Chinese Academy of Sciences}
+  \city{Beijing}
+  \country{China}
+}
+\email{wanghonglin241@mails.ucas.ac.cn}
+
+\author{Weiqiang Wang}
+\authornote{Corresponding author.}
+\affiliation{%
+  \department{School of Computer Science and Technology}
+  \institution{University of Chinese Academy of Sciences}
+  \city{Beijing}
+  \country{China}
+}
+\email{wqwang@ucas.ac.cn}
+
+\begin{abstract}
+Tabular Foundation Models (TFMs) such as TabPFN, TabICL, and TabDPT perform in-context learning (ICL) over tabular relations without gradient updates, turning continuous stream learning into an online \emph{data-management problem}: choosing which labeled historical tuples populate the prompt context at each arriving batch. Prior studies conflict between simple sliding FIFO windows and intricate single-buffer heuristics, yet lack a unified, leak-free, end-to-end systems evaluation across diverse real domains and TFM backbones.
+
+We evaluate 31 context-management policies and online baselines across \textbf{26 real-world streams} (12 non-Insects domains, 6 Insects streams, 4 I.I.D.\ controls, 4 regression streams), \textbf{3 TFM backbones} (TabICLv2, TabICLv1.1, TabDPT), and \textbf{4 26K-row streams} (including contiguous \texttt{stride=1} validation) with CUDA-synchronized latency, subprocess-isolated VRAM, \texttt{torch.profiler} traces ($n_{\text{est}}\in\{4,8\}$), and KV-cache profiling:
+(1)~\emph{Context-length paradox}: growing context hurts TabICLv2 up to $-16.0$\,pp on fast drift, while short windows lose $-44.4$\,pp on high-cardinality streams; a rotational probe confirms the $-2/3$ envelope (slope $-0.678, R^2{=}0.974$).
+(2)~\emph{Multi-horizon vs.\ single buffers}: theory-grounded Fixed-Share over a 6-scale bank (\textsc{MH6-FS}) ranks \#1 among 16 primary methods and beats all fixed windows, \textsc{DualFIFO}, faithful Lee et al.\ \textsc{CURE} ($+3.60$\,pp, $p_{\text{Holm}}{=}0.013$), \textsc{CURE-style}, \textsc{ExpDecay-250}, \textsc{River-ARF}, and GBDTs on All-18 ($p_{\text{Holm}}{\le}0.015$), while gains over unbounded \textsc{FullGrowing} concentrate on fast drift (non-Insects-12 $+0.67$\,pp, $p_{\text{Holm}}{=}1.00$).
+(3)~\emph{Theory beats heuristics}: unclipped $\eta{=}1$ Fixed-Share attains negative static regret ($-1.38$\,nats), avoids \textsc{AdaFS}'s $94.4\%$ ceiling clamping, and cuts NLL by $-0.090$\,nats vs.\ hard selection; batch-transductive covariate retrieval edges concept probing on coupled streams, whereas concept probing dominates fixed-$P(X)$ recurrence ($81.3\%$ vs.\ $48.6\%$ hit rate).
+(4)~\emph{Serving anatomy \& differentiated KV caching}: $93\%$--$96\%$ of \texttt{tabicl} \texttt{fit()} is host CPU ($n_{\text{est}}\in\{4,8\}$). On single-window slow drift, lazy $R{=}4$ + \texttt{kv\_cache=True} yields $2.89\times$--$3.10\times$ throughput. On multi-horizon banks, naive uniform $R{=}4$ KV caching collapses fast drift (up to $-22.2$\,pp), whereas \emph{differentiated} KV caching (\textsc{DiffKV-R4}: eager $W{\le}512$, cached $W{\ge}1\text{K}$/\textsc{Full}) achieves $1.30\times$--$1.86\times$ speedup over eager (at $1.27\times$--$3.11\times$ VRAM under \texttt{tabicl}'s per-instance KV API) while cutting VRAM $21\%$--$41\%$ and rescuing up to $+19.8$\,pp vs.\ uniform KV.
+(5)~\emph{26K trade-offs \& boundaries}: \textsc{FullGrowing} hits $9.36$\,GiB VRAM; $O(1)$ \textsc{Bounded3-FS} cuts VRAM $7.1\times$--$10.1\times$ (trading $-10$\,pp on slow 26K drift), \textsc{MH6-Sparse-M2} runs $1.56\times$--$3.20\times$ faster than \textsc{MH6-FS} (still $O(t)$ peak VRAM) and leads unstrided \textsc{Rialto}/\textsc{Insects-26K} ($+25.3$\,pp over \textsc{FullGrowing}), CPU \textsc{CatBoost-W1024} leads \textsc{Electricity-26K} ($37\times$ faster), and severe label delay ($\tau{\ge}4$) causes a stale-label reversal (\textsc{FullGrowing} beats \textsc{MH6-FS} on $5/7$ streams, \#1 on $4/7$).
+\end{abstract}
+
+\maketitle
+\vldbtopmatter
+
+\section{Introduction}
+\label{sec:intro}
+
+Continuous analytics over evolving tabular data streams---such as electricity market clearing~\cite{harries1999splice}, flight delay forecasting, chemical sensor arrays~\cite{vergara2012chemical}, webcam monitoring~\cite{losing2016knn}, and clickstream pipelines---is a foundational workload in data-stream management systems (DSMSs)~\cite{arasu2006cql,akidau2015dataflow} and online analytics engines~\cite{gama2014survey,montiel2021river}. Historically, bridging machine learning with relational engines required incremental tree learners~\cite{gomes2017arf}, periodic gradient-boosted decision tree (GBDT) retraining~\cite{ke2017lightgbm,prokhorenkova2018catboost}, explicit drift detectors~\cite{bifet2007adwin}, or dynamic in-database model management~\cite{kumar2017data,zeng2026neurida}.
+
+The rapid emergence of pretrained \emph{Tabular Foundation Models (TFMs)}---including TabPFN~\cite{hollmann2023tabpfn,hollmann2025tabpfn}, TabDPT~\cite{ma2024tabdpt}, and TabICL / TabICLv2~\cite{qu2025tabicl,qu2026tabiclv2}---fundamentally shifts this paradigm. Rather than updating model weights via gradient descent, a frozen TFM approximates posterior predictive inference in a single forward pass conditioned on an in-context table $\mathcal{C}_t \subseteq \mathcal{H}_t$ of past labeled tuples~\cite{muller2022transformers}. Consequently, \emph{streaming adaptation for TFMs becomes an online data-management and context-selection problem} closely analogous to classical DSMS windowing, buffer management, and late-arrival watermarks~\cite{arasu2006cql,akidau2015dataflow}: given a growing relational history $\mathcal{H}_t$ and strict latency/VRAM budgets, which materialized tuple windows should populate $\mathcal{C}_t$, how should multiple candidate contexts be served or aggregated, and when should cached context encodings be refreshed?
+
+Early work has taken conflicting positions on this question. Louren\c{c}o et al.~\cite{lourenco2026evolving} demonstrated the promise of sliding-window TFMs on streams; Lee et al.~\cite{lee2026bounded} proposed \textsc{CURE}, combining entropy-gated admission with redundancy-aware eviction to outperform \textsc{DualFIFO}; conversely, Verma et al.~\cite{verma2026rethinking} argued that simple FIFO often matches complex single-buffer policies while warning that repeated context re-encoding creates severe serving bottlenecks. Meanwhile, echoing recent calls for drift-aware database benchmarking~\cite{liu2026driftbench}, practitioners deploying TFMs in streaming data pipelines face four unresolved questions:
+
+\begin{enumerate}[leftmargin=1.2em,itemsep=1pt]
+  \item \textbf{Benchmark Bias \& Leakage:} Prior evaluations rely heavily on synthetic generators or heavily weighted dataset families (e.g., six \textsc{Insects} variants~\cite{souza2020challenges}) and often apply global feature encoding before stream replay. Do context-management conclusions survive on diverse, independent real-world streams under strictly causal warmup-only preprocessing?
+  \item \textbf{Single Buffer vs.\ Multi-Horizon Aggregation:} Because TFMs lack an internal forgetting rate, can any single bounded buffer (\textsc{FIFO}, \textsc{DualFIFO}, \textsc{CURE}, \textsc{ExpDecay}, or \textsc{ADWIN} reset) match a multi-scale context bank, and how much of multi-horizon performance comes from simple ensembling versus adaptive online weighting or historical regime retrieval?
+  \item \textbf{True Serving Systems Anatomy:} Where do wall-clock milliseconds and GPU VRAM actually go inside modern TFMs like TabICLv2 as context grows from $128$ to $26{,}000$ rows? Can native KV-caching, lazy context refresh, $O(1)$ bounded banks, or pre-execution sparse routing deliver \emph{measured} end-to-end speedups rather than post-hoc estimates?
+  \item \textbf{Failure Modes \& Operational Boundaries:} How do policies behave under severe true label-arrival delays ($\tau$ up to 8 batches), varying batch granularities, continuous regression with observed vs.\ stripped calendar features, and subtle implementation bugs (duplicate context rows or symmetric drift-detector resets)?
+\end{enumerate}
+
+\noindent\textbf{Contributions.} To answer these questions rigorously under the PVLDB Experiment, Analysis \& Benchmark (EA\&B) mandate, we build an open, fingerprinted, strictly causal streaming TFM benchmark suite and conduct eight systematic experimental studies (Exp~A--H):
+\begin{itemize}[leftmargin=1.2em,itemsep=1.5pt]
+  \item \textbf{Comprehensive, Leak-Free Benchmark Suite (Section~\ref{sec:benchmark}):} We evaluate 31 context policies and non-TFM baselines (30 in Table~\ref{tab:main_22} plus pre-execution \textsc{MH6-Sparse-M2} at 26K scale) across \textbf{26 real-world streams}---explicitly separating \textbf{12 independent non-Insects domains} (\textsc{Rialto}, \textsc{NOAA}, \textsc{Electricity}, \textsc{Airlines}, \textsc{GasSensor}, \textsc{EEG}, \textsc{GesturePhase}, \textsc{Nomao}, \textsc{Covertype}, \textsc{Bank}, \textsc{ClickPred}, \textsc{Phishing}), 6 \textsc{Insects} taxonomy streams, 4 stationary I.I.D.\ controls, and 4 regression streams---with warmup-only causal imputation/encoding, exact sign-permutation Holm--Bonferroni Wilcoxon tests, and both 16-method primary and full 30-method Friedman--Nemenyi rankings.
+  \item \textbf{Corrected Analytical Framework (Section~\ref{sec:theory}):} We formalize the bias--variance risk envelope for trailing context windows under general covariate shift and probability floors, derive exact dyadic bank quantization bounds ($<3.21\%$ TV, $<13.81\%$ KL), and strictly separate Theorem-covered Fixed-Share ($\eta{=}1$, unclipped NLL) from practical clipped/adaptive heuristics.
+  \item \textbf{Controlled Same-Forecast Aggregation \& Retrieval Forensics (Sections~\ref{sec:exp_main}--\ref{sec:exp_agg}):} Replaying 30 meta-aggregators over identical cached expert forecasts isolates the Jensen diversity bonus ($+0.272$\,nats), dynamic weighting, pure-conditional vs.\ covariate-coupled retrieval, \textsc{CURE-style} duplication leakage, and a complete 72-configuration $3{\times}3$ \textsc{ADWIN} grid.
+  \item \textbf{End-to-End Systems Profiling \& 26K Pareto Frontier (Section~\ref{sec:exp_sys}):} Using \texttt{torch.profiler}, a $2{\times}4$ KV-cache vs.\ lazy-refresh factorial, subprocess-isolated VRAM measurement, and standalone CUDA-synchronized 26K-row benchmarks, we dissect TabICLv2's host-CPU bottleneck, expose $9.36$\,GiB unbounded VRAM growth, and chart the exact accuracy--latency--VRAM Pareto frontier.
+  \item \textbf{Multi-Backbone, Label-Delay Reversal \& Regression Studies (Section~\ref{sec:exp_ext}):} We verify cross-backbone consistency across TabICLv2, TabICLv1.1, and TabDPT, uncover the \emph{label-delay regime reversal} at $\tau\ge 4$, and distill seven concrete deployment guidelines for streaming data engines (Section~\ref{sec:takeaways}).
+\end{itemize}
+
+\section{Background and Problem Formulation}
+\label{sec:background}
+
+\subsection{Streaming In-Context Inference Protocol}
+We study strictly causal \emph{prequential batch evaluation}~\cite{gama2014survey}. A chronological relational stream $\{(x_i, y_i)\}_{i=1}^N$ begins with an initial labeled warmup table $\mathcal{D}_0$ of $W_0{=}1{,}000$ rows. For each arriving batch $t=1,\dots,T$ of $B{=}250$ rows ($X_t = \{x_{t,i}\}_{i=1}^B$), the serving engine:
+(1) accesses only labeled historical rows revealed strictly prior to batch $t$: $\mathcal{H}_t = \{(x_s, y_s)\}_{s=1}^{N_t}$ where $N_t = W_0 + (t-1)B$ under immediate feedback, or $N_t = W_0 + \max(0, t-1-\tau)B$ under a true FIFO label delay of $\tau$ batches;
+(2) constructs one or more context subsets $\mathcal{C}_{t,k} \subseteq \mathcal{H}_t$ via a context-management policy;
+(3) invokes a frozen pretrained TFM $f_\theta(\cdot \mid \mathcal{C}_{t,k})$ to output probability vectors $\hat{p}_{t,k}(y \mid x_{t,i})$ (smoothed by $[10^{-5}, 1{-}10^{-5}]$ clipping and renormalization, or scalar predictions $\hat{y}_{t,k}$ for regression) for all $x_{t,i} \in X_t$; and
+(4) only \emph{after} scoring all predictions in batch $t$, reveals labels $y_t$ (or enqueues them into the $\tau$-batch delay buffer) to update policy state and append to $\mathcal{H}_{t+1}$.
+
+\noindent\textbf{Strict Causal Hygiene.} All numeric median imputers and categorical \texttt{OrdinalEncoder} mappings are fit exclusively on the warmup prefix $\mathcal{D}_0$ with unknown post-warmup categories mapped to $-1$, preventing any future covariate or category-vocabulary leakage. In classification, we operate under the standard closed-set schema (known class cardinality $C$); our benchmark logs which classes appear in warmup and any late-emerging classes per stream.
+
+\subsection{Taxonomy of Evaluated Context Policies}
+We organize the 31 evaluated methods (30 reported in Table~\ref{tab:main_22} plus pre-execution \textsc{MH6-Sparse-M2} in Table~\ref{tab:long26k}; Table~\ref{tab:main_22} comprises 13 single-buffer/reset policies, 10 multi-horizon TFM policies, and 7 non-TFM baselines, with extra windows/aggregators logged in Exp~B) into five families:
+
+\noindent\textbf{1. Unbounded \& Static Context.} \textsc{Frozen} fixes $\mathcal{C}_t = \mathcal{D}_0$; \textsc{FullGrowing} feeds the entire revealed history $\mathcal{C}_t = \mathcal{H}_t$ (unbounded $O(t)$ latency and VRAM).
+
+\noindent\textbf{2. Fixed Sliding Windows \& Recency Sampling.} \textsc{FIFO-$W$} retains the trailing $W \in \{128, 256, 512, 1024, 2048\}$ rows. \textsc{ExpDecay-$\lambda$} draws $1{,}024$ unique historical rows without replacement using exponential recency weights $w_a \propto 2^{-a/\lambda}$ ($\lambda \in \{250, 1000\}$). \textsc{MC-Bag} averages 6 uniform random subsets of size $\min(N_t, 1500)$, matching the 6 forward-pass count of our 6-scale bank (averaging $8{,}813$ context rows/step vs.\ $7{,}728$ for \textsc{Bank6}).
+
+\noindent\textbf{3. Bounded Single-Buffer Context Managers.}
+\textsc{DualFIFO}~\cite{lee2026bounded,verma2026rethinking} (budget $1{,}024$) concatenates a 512-row recent FIFO with a strictly disjoint 512-row class-balanced long-term FIFO drawn from older history.
+We evaluate two strictly deduplicated ($\mathcal{I}_{\text{lt}} \cap \mathcal{I}_{\text{rec}} = \emptyset$, $O(\text{recent\_keep})$ entropy state) variants of \textsc{CURE} (budget $1{,}024$: 256 recent + 768 long-term with causal top-50\% entropy admission): (a)~\textbf{\textsc{CURE (Lee '26 $c_{\max}$)}}, faithfully implementing Lee et al.~\cite{lee2026bounded}'s majority-class $c_{\max}$ closest-pair eviction dropping the endpoint farthest from the recent class centroid; and (b)~\textbf{\textsc{CURE-style (Dedup)}}, using global same-class 1-NN redundancy + linear age bonus without majority-class targeting. Section~\ref{sec:forensic} audits duplicate-row leakage.
+
+\noindent\textbf{4. Active Drift-Detector Resets.} \textsc{ADWIN-Sym} feeds sample-wise 0/1 errors into River's \texttt{ADWIN}($\delta{=}0.002$)~\cite{bifet2007adwin} and truncates context to the latest $256$ rows on any detected shift. Because standard ADWIN detects both error \emph{increases} and \emph{decreases}, we evaluate \textsc{ADWIN-DegOnly}, which resets only when the current batch error exceeds ADWIN's pre-detection running mean.
+
+\noindent\textbf{5. Multi-Horizon Context Banks \& Online Aggregators.} Rather than committing to one horizon, a geometric context bank $\mathcal{W}_{\text{bank6}} = \{128, 256, 512, 1024, 2048, \text{Full}\}$ (or strictly $O(1)$ bounded banks $\mathcal{W}_{\text{bnd3}} = \{128, 512, 2048\}$ and $\mathcal{W}_{\text{bnd4}} = \{128, 256, 1024, 2048\}$) maintains parallel horizon experts aggregated online via:
+\begin{itemize}[leftmargin=1.1em,itemsep=0.5pt]
+  \item \textsc{Equal}: uniform average $w_{t,k} = 1/K$.
+  \item \textsc{RollingVal-Select}: hard argmin over exponentially smoothed NLL ($\gamma{=}0.70$), isolating single-window selection from ensembling.
+  \item \textsc{Hedge} / \textsc{FS (Theory)}: linear probability pooling $\hat{p}_t = \sum_k w_{t,k} p_{t,k}$ updated by raw unclipped batch-average NLL $\ell_{t,k}$ with exact rate $\eta{=}1$ and Fixed-Share~\cite{herbster1998tracking} mixing $w_{t+1,k} = (1-\alpha)\tilde{w}_{t,k} + \alpha/K$ ($\alpha{=}0$ recovers static Hedge; default $\alpha{=}0.04$).
+  \item \textsc{DiscHedge}: exponentially discounted cumulative raw NLL ($\gamma{=}0.90, \eta{=}1$).
+  \item \textsc{AdaFS (Heuristic)}: relative loss clipped to $0.75$ with discounted AdaHedge~\cite{derooij2014follow} step size $\eta_t \in [1.5, 4.0]$ and $\alpha{=}0.04$.
+  \item \textsc{LogPool-FS}: log-linear probability pooling with Fixed-Share weights.
+  \item \textsc{MH7 (+RegMem)}: augments \textsc{Bank6} with a 7th 1,000-row expert retrieving the latest 250-row chunk plus 3 historical 250-row chunks scored by either (a) \textsc{ConceptProbe} (regularized linear/ridge probe fit on each past chunk and scored on the latest labeled batch minus $0.10\times$ covariate distance), (b) \textsc{CovOnly} (pure covariate proximity), or (c) \textsc{RandomPast} (matched budget). In Exp~A, both \textsc{ConceptProbe} and \textsc{CovOnly} use unlabeled current-batch $X_t$ summary statistics (batch-transductive, marked $^{\S}$ in Table~\ref{tab:main_22}); Section~\ref{sec:exp_agg} ablates removing $X_t$ look-ahead.
+  \item \textsc{MH6-Sparse-M2}: true \emph{pre-execution} sparse scheduler that selects Top-$M{=}2$ experts before launching GPU inference (plus 1 round-robin probe every 2 batches excluded from predictions, used strictly to refresh stale losses).
+\end{itemize}
+
+\noindent\textbf{Non-TFM Baselines.} We include \textsc{River-ARF}~\cite{gomes2017arf} (10 adaptive trees), periodic-retrained \textsc{LightGBM}~\cite{ke2017lightgbm} and \textsc{CatBoost}~\cite{prokhorenkova2018catboost} (150 trees over the same warmup-only \texttt{OrdinalEncoder} features) on both \textsc{Full} and \textsc{W1024}, plus \textsc{MH6-LightGBM-FS} and \textsc{MH6-CatBoost-FS} applying the identical 6-scale Fixed-Share bank to GBDTs.
+
+\section{Analytical Foundations}
+\label{sec:theory}
+
+We establish a clean, numerically stress-tested analytical framework explaining the context-length paradox, dyadic bank coverage, and the gap between theory-covered and heuristic online aggregators.
+
+Consider a trailing FIFO window of $W$ rows under immediate feedback ($\tau{=}0$; under $\tau$-batch delay, lags shift by $\tau B$) with row-lags $j \in \{1,\dots,W\}$ and joint laws $P_{t-j}(x,y) = p_{t-j}(x) P_{t-j}(y\mid x)$. Assuming absolute continuity $p_t \ll \sum_{j=1}^W p_{t-j}$ (i.e., $\sum_{j=1}^W p_{t-j}(x) > 0$ on $\mathrm{supp}(p_t)$), the exact conditional law of the empirical mixture over those $W$ rows is
+\begin{equation}
+\label{eq:exact_mix}
+M_t^{(W)}(y\mid x) = \sum_{j=1}^W \gamma_{t,j}(x)\, P_{t-j}(y\mid x), \quad \gamma_{t,j}(x) = \frac{p_{t-j}(x)}{\sum_{\ell=1}^W p_{t-\ell}(x)},
+\end{equation}
+which reduces to the uniform average $\frac{1}{W}\sum_{j=1}^W P_{t-j}(y\mid x)$ whenever covariate marginals are stationary ($p_{t-j}(x) = p(x)$).
+
+\begin{proposition}[Bias--Variance Envelope for Trailing Context Windows]
+\label{prop:envelope}
+Assume $\tau{=}0$, $p_t \ll \sum_{j=1}^W p_{t-j}$, and: (A1) row-level conditional drift satisfies $\mathrm{TV}(P_t(\cdot\mid x), P_{t-j}(\cdot\mid x)) \le \delta_s\, j$ for all $j\ge 1$ (for batch-level drift $\delta_b$ over batch size $B$, replace $j$ with $\lceil j/B \rceil$); (A2) given the non-stationary window $\mathcal{C}_t^{(W)}$, the frozen TFM satisfies $\mathbb{E}[\mathrm{TV}(M_t^{(W)}(\cdot\mid x), q_t^{(W)}(\cdot\mid x))] \le C_V W^{-\alpha_{\mathrm{TV}}}$ and $\mathbb{E}[D_{\mathrm{KL}}(M_t^{(W)}(\cdot\mid x)\,\|\,q_t^{(W)}(\cdot\mid x))] \le C_{\mathrm{KL}} W^{-\alpha_{\mathrm{KL}}}$. Let $\bar{d}_\gamma(W;x) = \sum_{j=1}^W \gamma_{t,j}(x)\,j$ (equal to $\frac{W+1}{2}$ when $p_{t-j}(x){=}p(x)$). Then:
+\begin{enumerate}[leftmargin=1.2em,itemsep=1pt]
+  \item $\mathbb{E}\big[\mathrm{TV}(P_t(\cdot\mid x), q_t^{(W)}(\cdot\mid x))\big] \le \delta_s\,\bar{d}_\gamma(W;x) + C_V W^{-\alpha_{\mathrm{TV}}}$.
+  \item If additionally $P_t(y\mid x), M_t^{(W)}(y\mid x), q_t^{(W)}(y\mid x) \ge m > 0$ for all $y \in \{1,\dots,C\}$, then
+  \begin{equation}
+  \label{eq:kl_env}
+  \mathbb{E}\big[D_{\mathrm{KL}}(P_t(\cdot\mid x)\,\|\,q_t^{(W)}(\cdot\mid x))\big] \le \frac{2\,\delta_s^2\,\bar{d}_\gamma(W;x)^2}{m} + \frac{C_{\mathrm{KL}}}{m} W^{-\alpha_{\mathrm{KL}}}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Proof Sketch]
+Part (1) follows from the TV triangle inequality and convexity of $\mathrm{TV}(P_t, \cdot)$ applied to Eq.~\eqref{eq:exact_mix}. For Part (2), naive additive decomposition $D_{\mathrm{KL}}(P\|q) \le D_{\mathrm{KL}}(P\|M)+D_{\mathrm{KL}}(M\|q)$ is false in general because the cross-term $\sum_y (P_y - M_y)\ln(M_y/q_y)$ can be positive (e.g., $P{=}\mathrm{Bern}(0.6), M{=}\mathrm{Bern}(0.5), q{=}\mathrm{Bern}(0.4)$ gives $0.0811 > 0.0405$). Under the uniform floor $m>0$, second-order Taylor expansion of $u\ln(u/q_y)$ gives $D_{\mathrm{KL}}(P\|q) \le \frac{1}{2m}\|P-q\|_2^2 \le \frac{1}{m}\mathrm{TV}(P,q)^2$ (since $\|P-q\|_2^2 \le 2\mathrm{TV}(P,q)^2$ for all $C\ge 2$). Applying $(a+b)^2 \le 2a^2 + 2b^2$ to $\mathrm{TV}(P,q)\le \mathrm{TV}(P,M)+\mathrm{TV}(M,q)$ and Pinsker's inequality $2\mathrm{TV}(M,q)^2 \le D_{\mathrm{KL}}(M\|q)$ yields Eq.~\eqref{eq:kl_env}. (Verified numerically with 0 violations across 200,000 random simplices for $C\in\{2,3,6,10\}$.) \emph{Scope note:} (A2) is a modeling assumption for frozen TFMs, and under our evaluation floor $m{=}10^{-5}$ the factor $1/m{=}10^5$ makes Eq.~\eqref{eq:kl_env} a structural scaling envelope rather than a numerically tight bound.
+\end{proof}
+
+\begin{proposition}[Envelope Scaling \& Rotational Mixture Collapse]
+\label{prop:rot}
+(1) For any continuous envelope $\mathcal{U}(W) = c_b(\delta W)^p + c_v W^{-\alpha}$ ($c_b,c_v,p,\alpha,\delta>0$), $\mathcal{U}(e^z)$ is strictly convex in $z{=}\ln W$ (and $\mathcal{U}(W)$ is strictly convex in $W$ whenever $p\ge 1$, covering both TV $p{=}1$ and KL/MSE $p{=}2$), yielding a unique global minimizer $W^*_{\mathcal{U}}(\delta) \propto \delta^{-p/(p+\alpha)}$, with exponent $-2/3$ for both TV $(1,\tfrac{1}{2})$ and KL $(2,1)$. This characterizes the risk envelope rather than a universal law on arbitrary discrete/periodic streams.
+(2) Consider $X\sim\mathcal{N}(0,I_2)$ (or any rotationally symmetric law with $\mathbb{P}(X{=}0){=}0$ and $\mathbb{E}[\|X\|]<\infty$) and $P_t(Y{=}1\mid x) = \sigma(\beta\langle u_t, x\rangle)$ with $\beta\neq 0$ and $u_t = (\cos(\delta t), \sin(\delta t))$. Whenever $\delta/(2\pi)\notin\mathbb{Q}$ or $\delta/(2\pi){=}a/q$ (reduced) has even period $q\in 2\mathbb{N}$, the growing-history mixture oracle $M_t(1\mid x)=\frac{1}{t}\sum_{s=1}^t P_s(1\mid x)$ satisfies pointwise collapse $M_t(1\mid x)\to\tfrac{1}{2}$, expected cross-entropy $\to \ln 2$ (by dominated convergence using $M_t \in [\sigma(-|\beta|\|x\|), \sigma(|\beta|\|x\|)]$), and $\liminf_{t\to\infty}\mathbb{E}[\mathrm{TV}(P_t, M_t)] = \mathbb{E}[|\sigma(\beta\langle u_0, X\rangle)-\tfrac{1}{2}|] > 0$. (Collapse does not hold for odd-period/trivial rotations like $\delta{=}2\pi/3$ or $2\pi$, and $M_t\to\tfrac{1}{2}$ implies NLL collapse to $\ln 2$ rather than guaranteed $50\%$ argmax accuracy.)
+\end{proposition}
+
+\begin{lemma}[Dyadic Bank Quantization Overhead]
+\label{lem:grid}
+Let $\mathcal{W}_{\text{geo}} = \{W_{\min} 2^j : j=0,\dots,J\}$ with $W_{\max} = W_{\min}2^J$. For every $W^*_{\mathcal{U}} \in [W_{\min}, W_{\max}]$, there exists $W\in\mathcal{W}_{\text{geo}}$ with $r=W/W^*_{\mathcal{U}} \in [1/\sqrt{2},\sqrt{2}]$ satisfying $\mathcal{U}(W)/\mathcal{U}(W^*_{\mathcal{U}}) = (\alpha r^p + p r^{-\alpha})/(\alpha+p)$, bounded at $r{=}\sqrt{2}$ by $1.032002 < 1.0321$ ($\le 3.21\%$) for TV and $1.138071 < 1.1381$ ($\le 13.81\%$) for KL/MSE.
+\end{lemma}
+\noindent\emph{Scope note:} Lemma~\ref{lem:grid} applies strictly inside $[W_{\min}, W_{\max}]$ (here $[128, 2048]$). Appending \textsc{FullGrowing} handles stationary regimes ($W^*_{\mathcal{U}} > W_{\max}$), though if $W^*_{\mathcal{U}}$ falls inside the gap $(2048, N_t)$, the ratio depends on $N_t/2048$.
+
+\begin{theorem}[Dynamic Regret of Uniform-Share Fixed-Share vs.\ Heuristics]
+\label{thm:fs}
+Let \textsc{MH-FS (Theory)} aggregate $K{\ge}2$ context experts (each outputting smoothed probabilities $p_{t,k}\in\Delta_C$) by linear probability pooling $\hat{p}_t = \sum_{k=1}^K w_{t,k} p_{t,k}$ updated with \textbf{raw unclipped batch-average log-loss} $\ell_{t,k}$, learning rate $\eta{=}1$, and uniform-share transition $w_{t+1,k} = (1{-}\alpha)\tilde{w}_{t,k} + \alpha/K$ ($\alpha \in [0,1]$, $w_{1,k}{=}1/K$). By generalized H\"older's inequality, batch-average log-loss is $1$-mixable: $\ell_t(\hat{p}_t) \le -\ln\sum_k w_{t,k} e^{-\ell_{t,k}}$. Since staying retains factor $1{-}\alpha{+}\alpha/K$ and switching pays $\alpha/K$, any comparator sequence $(k_1,\dots,k_T)$ with $S$ switches ($T\ge 2$) and any fixed $\alpha\in(0,1)$ satisfy the exact bound
+\begin{equation}
+\label{eq:regret_fixed}
+\sum_{t=1}^T \ell_t(\hat{p}_t) - \sum_{t=1}^T \ell_{t,k_t} \le \ln K + S\ln\!\frac{K}{\alpha} + (T{-}1{-}S)\ln\!\frac{1}{1{-}\alpha{+}\alpha/K}.
+\end{equation}
+Since $1{-}\alpha{+}\alpha/K \ge 1{-}\alpha$, setting $\alpha{=}S/(T{-}1)\in[0,1]$ ($0\ln 0{=}0$) implies $\sum_{t=1}^T \ell_t(\hat{p}_t) - \sum_{t=1}^T \ell_{t,k_t} \le (S{+}1)\ln K + (T{-}1) H_2\!\big(\frac{S}{T-1}\big)$, where binary entropy $H_2(u){=}-u\ln u-(1{-}u)\ln(1{-}u)$ is measured in nats.
+\emph{Critical separation from heuristics:} (i) Our fixed empirical default $\alpha{=}0.04$ obeys Eq.~\eqref{eq:regret_fixed} rather than attaining per-$S$ optimal $\alpha$, and stationary instances ($S{=}0$) can incur a linear floor $\Omega(\alpha T)$ (e.g., $K{=}7, \alpha{=}0.04$ with one $0.9$-expert vs.\ six $0.1$-experts satisfies $w_{t,1}\le 1{-}\alpha{+}\alpha/K$, incurring $\ge 0.03095(T{-}1)$ regret); (ii) clipped relative losses and $\eta_t\in[1.5,4.0]$ (\textsc{AdaFS}) are \emph{not} covered by Theorem~\ref{thm:fs}'s proof; (iii) under $\tau$-batch delay, running $\tau{+}1$ interleaved instances~\cite{joulani2013online} scales Eq.~\eqref{eq:regret_fixed} by $O(\tau{+}1)$, whereas a single shared-weight FIFO queue is evaluated empirically.
+\end{theorem}
+
+\section{Benchmark Suite and Methodology}
+\label{sec:benchmark}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/fig1_context_paradox_and_scaling.pdf}
+  \vspace{-7pt}
+  \caption{(a) Real-world \emph{Context-Length Paradox} (TabICLv2): growing $W$ from $128$ to \textsc{Full} degrades accuracy by $-16.0$\,pp on \textsc{Insects-Gradual}, $-11.4$\,pp on \textsc{Insects-Reoccurring}, and $-6.8$\,pp on \textsc{EEG-Eye}, yet boosts \textsc{Rialto} ($+44.4$\,pp) and \textsc{GasSensor} ($+38.5$\,pp). (b) Single-plane rotational probe (Exp~F1, all 7 positive $\delta$, 3 seeds): slope $-0.678$ ($R^2{=}0.974$) matches Proposition~\ref{prop:rot}'s $-2/3$ envelope; $\delta\ge 0.008$ collapses to $\mathrm{NLL}(8192)\in[0.6924, 0.6960]\approx\ln 2$.}
+  \label{fig:paradox}
+  \vspace{-6pt}
+\end{figure*}
+
+\noindent\textbf{Workloads (26 Real-World Streams).} Table~\ref{tab:datasets} summarizes our benchmark. To eliminate single-family bias, our primary classification suite separates \textbf{12 independent non-Insects real-world streams} spanning webcam illumination (\textsc{Rialto}~\cite{losing2016knn}), 50-year meteorology (\textsc{NOAA}~\cite{elwell2011incremental}), energy pricing (\textsc{Electricity}~\cite{harries1999splice}), flight delays (\textsc{Airlines}), 36-month gas sensors (\textsc{GasSensor}~\cite{vergara2012chemical}), physiological signals (\textsc{EEG-Eye}, \textsc{GesturePhase}), entity resolution (\textsc{Nomao}), forestry (\textsc{Covertype}), financial crisis (\textsc{Bank}), ad-click logs (\textsc{ClickPred}), and URL security (\textsc{Phishing}) from the \textbf{6 \textsc{Insects} physical drift-taxonomy streams}~\cite{souza2020challenges} and \textbf{4 shuffled stationary I.I.D.\ controls} (\textsc{House16H}, \textsc{Magic}, \textsc{Phoneme}, \textsc{Elevators}). In addition, we evaluate \textbf{4 real streaming regression benchmarks} (\textsc{Bike-Sharing}~\cite{fanaee2014bike}, \textsc{Beijing-PM2.5}, \textsc{Metro-Traffic}, and \textsc{House16H-Reg} I.I.D.) under both observed features and a standardized \emph{calendar-stripped} protocol that uniformly removes all date, year, month, day, hour, weekday, and holiday columns.
+
+\noindent\textbf{Exact Timeline Coverage \& Provenance.} For the 22-stream main benchmark, capping at $N{=}7{,}000$ ($W_0{=}1{,}000$ warmup + $24\times 250$ test rows; \textsc{Phoneme} has $N{=}5{,}404 \Rightarrow 17$ batches) uses three explicit modes in Table~\ref{tab:datasets}: \texttt{stride} subsamples uniformly across $0\%$--$100\%$ of each raw stream (preserving full timeline span while compressing drift cadence); \texttt{prefix} takes the leading $7{,}000$ rows (note that \textsc{Bank-Marketing}'s leading 15.5\% precedes the late-2008 downturn with \textsc{Frozen}${=}0.9682$, and \textsc{ClickPred} exhibits near-zero drift with \textsc{Frozen}${=}0.8317$); and \texttt{shuffled\_iid} draws a fixed-seed I.I.D.\ permutation. Every experiment writes SHA-256 config-fingerprinted JSON logs recording exact checkpoint versions (\path{tabicl-classifier-v2-20260212.ckpt} and \path{tabicl-classifier-v1.1-20250506.ckpt} with $n_{\text{estimators}}{=}4$, half of TabICLv2's default 8 to keep the 26-stream $\times$ 30-policy matrix tractable, plus \path{tabdpt1_3.safetensors}), warmup class coverage, and post-sampling raw missing-cell counts (0 across all 22 classification streams).
+
+\input{tables/tab6_datasets.tex}
+
+\noindent\textbf{Hardware, Metrics \& Statistical Rigor.} All GPU workloads execute on an NVIDIA L4 (24\,GiB VRAM, PyTorch/CUDA, Python 3.12; exact package freeze in \path{docs/colab_env_versions.txt}, including \texttt{tabicl} 2.0.3, \texttt{river} 0.27.0, \texttt{lightgbm} 4.6.0, \texttt{catboost} 1.2.10). We report exact unrounded Accuracy, macro-F1, NLL, Brier score, 15-bin ECE, static and $S{=}2$ dynamic regret (exact DP), CUDA-synchronized step latency (distinguishing model-call timing in Exp~A/D from true end-to-end wall-clock loop latency in Exp~C/G), throughput (rows/s), and peak allocated GPU VRAM (GiB, verified via fresh subprocess isolation in Exp~G2). All pairwise significance tests use \textbf{exact two-sided sign-permutation Wilcoxon signed-rank tests} on integer accuracy counts with 23-way Holm--Bonferroni correction~\cite{holm1979simple} (reported across All-18, 13-family equal-weighted, and Non-Insects-12), paired with both 16-method primary and full 30-method Friedman--Nemenyi rankings~\cite{demsar2006statistical}.
+
+\section{Main Benchmark Evaluation}
+\label{sec:exp_main}
+
+\subsection{The Context-Length Paradox and Rotational Scaling}
+Figure~\ref{fig:paradox}(a) illustrates why fixed context windows fail across heterogeneous real-world streams. On fast conditional drift (\textsc{Insects-Gradual}, \textsc{Insects-Reoccurring}, \textsc{EEG-Eye}), growing TabICLv2's context from $W{=}128$ to \textsc{Full} destroys accuracy by $-16.0$\,pp ($68.5\%\!\to\!52.4\%$), $-11.4$\,pp ($63.4\%\!\to\!52.0\%$), and $-6.8$\,pp ($65.4\%\!\to\!58.6\%$). Conversely, on high-cardinality or high-dimensional streams (\textsc{Rialto}: 10 classes, \textsc{GasSensor}: 128 features), restricting context to $W{=}128$ collapses accuracy by $-44.4$\,pp ($83.3\%\!\to\!38.9\%$) and $-38.5$\,pp ($93.3\%\!\to\!54.8\%$).
+
+To verify the underlying mechanism without confounding multi-plane interactions or test-horizon staleness, Experiment~F1 runs Proposition~\ref{prop:rot}'s exact single-plane 2D logistic rotational generator across \textbf{all 7 positive drift rates} $\delta \in \{2.5{\times}10^{-4}\!\cdot\!2^j : j{=}0,\dots,6\}$ (from $0.00025$ to $0.016$, a $64\times$ span, paired RNG across $\delta$, 3 seeds, fixed evaluation timestamp $t_{\text{eval}}{=}8{,}192$). As shown in Figure~\ref{fig:paradox}(b), with \emph{zero excluded points}, log--log regression of interpolated $W^*(\delta)$ yields slope \textbf{$-0.678$ ($R^2{=}0.974$)} (pre-boundary interior 6 points: $-0.652$, $R^2{=}0.959$), closely matching Proposition~\ref{prop:rot}'s $-2/3$ ($-0.667$) risk-envelope exponent. Furthermore, at $\delta{=}0.008$ and $0.016$ (where total rotation reaches $65.5$ and $131.1$\,rad), $\mathrm{NLL}(8192)$ converges to $0.6960$ and $0.6924$, matching $\ln 2{=}0.6931$ to three digits.
+
+\subsection{22-Stream Stratified Benchmark Results}
+Table~\ref{tab:main_22} and Figure~\ref{fig:forest} present our unified 22-stream evaluation. Four major empirical findings emerge:
+
+\input{tables/tab1_main_22.tex}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/fig2_benchmark_forest_and_ranks.pdf}
+  \vspace{-7pt}
+  \caption{(a) Per-stream accuracy delta of \textsc{MH6-FS (Theory)} vs.\ \textsc{FullGrowing} (blue: 12 non-Insects; red: 6 Insects) and \textsc{DualFIFO} (green) across all 18 drifting streams. (b) Average Friedman ranks across our 16 pre-specified primary methods ($\chi^2_{\text{Acc}}{=}68.79, p{=}7.3\times 10^{-9}$; $\chi^2_{\text{NLL}}{=}124.70, p{=}2.3\times 10^{-19}$): \textsc{MH6-FS (Theory)} ranks \textbf{\#1} in both Acc ($3.61$) and NLL ($3.28$).}
+  \label{fig:forest}
+  \vspace{-6pt}
+\end{figure*}
+
+\noindent\textbf{Finding 1: Single-buffer policies fail to dominate even \textsc{FullGrowing}.}
+Across all 18 drifting streams, \emph{no} single bounded buffer substantially outperforms \textsc{FullGrowing} ($0.7287$ Acc / $0.7256$ NLL): \textsc{FIFO-1024} ($0.7239$), \textsc{DualFIFO} ($0.7229$ / $0.7704$), faithful \textsc{CURE (Lee '26 $c_{\max}$)} ($0.7172$ / $0.7236$), \textsc{CURE-style (Dedup)} ($0.7263$ / $0.7102$), and \textsc{ExpDecay-250} ($0.7295$ / $0.7007$) all cluster near or below \textsc{FullGrowing} on the 12 independent non-Insects domains ($0.7672$--$0.7854$ vs.\ $0.7940$). Like \textsc{DualFIFO} (which drops $-7.87$\,pp on \textsc{Airlines} and $-2.88$\,pp on \textsc{NOAA}), faithful \textsc{CURE}'s majority-class $c_{\max}$ eviction slightly trails \textsc{CURE-style} ($-0.91$\,pp on All-18) by shifting class priors on imbalanced streams.
+
+\noindent\textbf{Finding 2: Multi-horizon Fixed-Share leads all single-buffer policies across every stratification, while gains over \textsc{FullGrowing} concentrate on fast-drifting streams.}
+\textsc{MH6-FS (Theory)} ($\eta{=}1, \alpha{=}0.04$, unclipped NLL) achieves $0.7532$ Acc / $0.6374$ NLL / $0.0427$ ECE across all 18 drifting streams, ranking \textbf{\#1 in both Acc ($3.61$) and NLL ($3.28$) among our 16 pre-specified primary methods} (Figure~\ref{fig:forest}(b); under the conservative Nemenyi $\mathrm{CD}{=}5.44$ dashed cut-off, the top 11 primary methods fall within one CD of \#1, motivating our higher-power paired Wilcoxon tests). Across all 30 Table~\ref{tab:main_22} methods ($\chi^2_{\text{Acc}}{=}206.79, p{=}9.8{\times}10^{-29}$), \textsc{MH6-FS} ranks \#4 in Acc ($7.53$) and NLL ($6.89$), trailing only the two batch-transductive 7-expert retrieval banks (\textsc{MH7-CovOnly-FS}: $5.53$ / $5.33$; \textsc{MH7-Concept-FS}: $6.25$ / $4.83$) and \textsc{MH6-AdaFS} ($7.39$ / $6.78$) while beating every single-buffer, reset, and non-TFM baseline. Under exact sign-permutation Wilcoxon tests on All-18 (23-way Holm), \textsc{MH6-FS} significantly beats every fixed window ($+2.68$ to $+7.48$\,pp, all $p_{\text{Holm}}\le 0.015$), \textsc{DualFIFO} ($+3.02$\,pp, 16W--2L, $p_{\text{Holm}}{=}0.0029$; NLL $p_{\text{Holm}}{=}0.0011$), faithful \textsc{CURE (Lee '26)} ($+3.60$\,pp, 15W--3L, $p_{\text{Holm}}{=}0.0129$; NLL $p_{\text{Holm}}{=}0.0361$), \textsc{CURE-style} ($+2.68$\,pp, $p_{\text{Holm}}{=}0.0048$), \textsc{ExpDecay-250} ($+2.36$\,pp, $p_{\text{Holm}}{=}0.0048$), and \textsc{MC-Bag} ($+3.10$\,pp, $p_{\text{Holm}}{=}0.0014$). Against \textsc{ADWIN-DegOnly} ($+2.21$\,pp) and \textsc{FullGrowing} ($+2.45$\,pp, 12W--6L), NLL improves strongly (\textsc{ADWIN-DegOnly}: $p_{\text{Holm}}{=}0.0234$; \textsc{FullGrowing}: raw $p{=}0.0159$, $p_{\text{Holm}}{=}0.0729$), whereas accuracy gains do not survive 23-way Holm correction (raw $p{=}0.0116$ and $0.0294$; $p_{\text{Holm}}{=}0.0698$ and $0.1471$). Stratifying further clarifies the boundary:
+\begin{itemize}[leftmargin=1.1em,itemsep=0.5pt]
+  \item Under \textbf{13-family equal weighting} (collapsing 6 \textsc{Insects} into 1 family), \textsc{MH6-FS} attains $0.7897$ Acc / $0.5466$ NLL vs.\ \textsc{FullGrowing} $0.7789$ / $0.6072$ (raw $p{=}0.2734$, $p_{\text{Holm}}{=}1.00$), faithful \textsc{CURE} $0.7557$ / $0.6289$ ($+3.40$\,pp, 11W--2L, raw $p{=}0.0081$), and \textsc{CURE-style} $0.7647$; its lead over \textsc{DualFIFO} ($p_{\text{Holm}}{=}0.0410$), \textsc{CURE-style} ($p_{\text{Holm}}{=}0.0366$), fixed windows ($p_{\text{Holm}}\le 0.0366$), and \textsc{MH6-LGBM/CatBoost} ($p_{\text{Holm}}\le 0.0332$) stays Holm-significant.
+  \item On the \textbf{12 independent non-Insects domains alone}, \textsc{MH6-FS} leads all single-buffer and non-TFM methods ($0.8007$ Acc, $0.5193$ NLL, $0.0486$ ECE; faithful \textsc{CURE} $+3.35$\,pp, raw $p{=}0.0161$; \textsc{DualFIFO} $+2.73$\,pp, raw $p{=}0.0068$; \textsc{CURE-style} $+2.44$\,pp, raw $p{=}0.0049$; \textsc{MH6-Equal} $+1.46$\,pp, raw $p{=}0.0117$) and ranks \textbf{\#1 among 16 primary methods ($4.08$ Acc/NLL)}. Excluding the two near-static prefixes (\textsc{Bank}, \textsc{ClickPred}; 10 domains) preserves single-buffer gains (\textsc{DualFIFO} $+2.85$\,pp, $p{=}0.020$; \textsc{CURE-style} $+2.92$\,pp, $p{=}0.010$; \textsc{FIFO-1024} $+2.14$\,pp, $p{=}0.006$). Crucially, vs.\ unbounded \textsc{FullGrowing} ($0.7940$ / $0.5717$) the non-Insects mean gain is modest and insignificant ($+0.67$\,pp, 7W--5L, raw $p{=}0.4697$, $p_{\text{Holm}}{=}1.00$), driven almost entirely by fast-drifting \textsc{EEG-Eye} ($+8.05$\,pp; mean delta on the other 11 domains is $-0.01$\,pp).
+  \item On the \textbf{4 stationary I.I.D.\ controls}, \textsc{MH6-FS} stays within $-0.57$\,pp of oracle \textsc{FullGrowing} ($0.8951$ vs.\ $0.9008$), beating every fixed-budget single-buffer policy (incl.\ faithful \textsc{CURE} $0.8778$, $+1.72$\,pp) and trailing \textsc{ADWIN} ($0.9008$) and \textsc{MC-Bag} ($0.8955$) by $\le 0.57$\,pp.
+\end{itemize}
+
+\noindent\textbf{Finding 3: Strictly $O(1)$ bounded banks beat every single-buffer policy.}
+Without storing unbounded history, the 3-window $O(1)$ bank \textsc{Bounded3-FS} ($\{128,512,2048\}$, avg.\ $2{,}574$ total context rows) achieves $0.7443$ Acc / $0.6682$ NLL across all 18 drifting streams (and $0.7929$ / $0.5452$ on 12 non-Insects), beating \textsc{FullGrowing} ($+1.56$\,pp), \textsc{CURE-style} ($+1.80$\,pp), and \textsc{DualFIFO} ($+2.14$\,pp) while ranking \#3 among the 16 primary methods.
+
+\noindent\textbf{Finding 4: TFMs beat both full-history and multi-horizon GBDTs and online trees.}
+Table~\ref{tab:main_22} reports both \textsc{Full} and \textsc{W1024} GBDTs alongside multi-horizon \textsc{MH6-GBDT-FS}. On All-18, multi-horizon weighting improves \textsc{LightGBM} ($0.7066\!\to\!0.7272$) and \textsc{CatBoost} ($0.7041\!\to\!0.7226$), whereas on Non-Insects-12 \textsc{CatBoost-Full} ($0.7688$ Acc / $0.5666$ NLL) slightly edges \textsc{MH6-CatBoost-FS} ($0.7656$ / $0.5747$) and \textsc{LightGBM-Full} ($0.7749$) nearly matches \textsc{MH6-LightGBM-FS} ($0.7757$). Under this unified 150-tree warmup-encoded protocol (without native \texttt{cat\_features}), \textsc{MH6-FS (TabICLv2)} still beats \textsc{LightGBM-Full} ($+4.65$\,pp, $p_{\text{Holm}}{=}0.0011$), \textsc{MH6-LightGBM-FS} on \textbf{18/18} streams ($+2.60$\,pp, $p_{\text{Holm}}{=}0.00018$), \textsc{CatBoost-Full} ($+4.90$\,pp, $p_{\text{Holm}}{=}0.0040$), \textsc{MH6-CatBoost-FS} on \textbf{16/18} streams ($+3.05$\,pp, $p_{\text{Holm}}{=}0.0012$), and \textsc{River-ARF} by $+9.94$\,pp ($p_{\text{Holm}}{=}0.0035$).
+
+\section{Controlled Aggregation, Retrieval, and Forensic Audits}
+\label{sec:exp_agg}
+
+\subsection{Same-Forecast Meta-Aggregation \& Regret Analysis}
+By caching per-batch probability tensors for all 9 base TFM experts in Exp~A, Exp~B replays 30 aggregation strategies over \emph{identical} base forecasts (Figure~\ref{fig:agg}(a)). This controlled design reveals three sharp lessons:
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/fig3_aggregation_and_retrieval_paradox.pdf}
+  \vspace{-7pt}
+  \caption{(a) Controlled same-forecast aggregation (Exp~B): soft online weighting (\textsc{FS-Th}, $\eta{=}1$) cuts NLL by $-0.090$\,nats and ECE by $-2.14$\,pp vs.\ hard selection (\textsc{RollVal}), improves upon clipped \textsc{AdaFS}, and prevents \textsc{Equal}'s non-Insects drop. (b) Retrieval paradox: under fixed-$P(X)$ conditional recurrence (Exp~F2), \textsc{ConceptProbe} hits $81.3\%$ ($+32.6$\,pp hit / $+16.7$\,pp standalone Acc vs.\ \textsc{CovOnly}), whereas on coupled real streams \textsc{CovOnly} edges \textsc{ConceptProbe} in ensembles.}
+  \label{fig:agg}
+  \vspace{-6pt}
+\end{figure*}
+
+\begin{enumerate}[leftmargin=1.2em,itemsep=1pt]
+  \item \textbf{Soft Ensembling vs.\ Hard Window Selection (Jensen Diversity):} \textsc{RollingVal-Select} matches \textsc{MH6-FS} closely in raw accuracy ($0.7512$ vs.\ $0.7532$) but suffers substantially worse NLL ($0.7270$ vs.\ $0.6374$, $+0.090$\,nats) and ECE ($0.0641$ vs.\ $0.0427$), incurring $+2.529$\,nats of $S{=}2$ dynamic regret vs.\ $0.381$\,nats for \textsc{MH6-FS}. Measuring pairwise disagreement across the 6 context horizons clarifies the mechanism: experts disagree on $19.4\%$ of predictions, producing an exact Bregman/Jensen diversity bonus of \textbf{$+0.272$\,nats} between the mean individual expert NLL and uniform probability pooling (\textsc{MH6-Equal}; $+0.292$\,nats on non-Insects, $+0.233$\,nats on Insects), which directly explains why soft pooling improves calibration over hard single-expert selection.
+  \item \textbf{When Simple \textsc{Equal} Works vs.\ Breaks:} On the 6 \textsc{Insects} streams (where short and long windows have comparable scale), \textsc{MH6-Equal} matches \textsc{MH6-FS} ($0.6576$ vs.\ $0.6582$, NLL $0.8603$ vs.\ $0.8736$). However, on the 12 diverse non-Insects streams where short windows collapse ($W_{128}$ drops to $0.389$ on \textsc{Rialto} and $0.548$ on \textsc{GasSensor}), unweighted \textsc{Equal} drags down accuracy by \textbf{$-1.46$\,pp} ($0.7861$ vs.\ $0.8007$, raw $p{=}0.0117$). Online Fixed-Share weighting is essential specifically for cross-domain safety.
+  \item \textbf{Pure Theoretical Fixed-Share ($\eta{=}1$) Beats Heuristic \textsc{AdaFS}:} Across all 18 drifting streams, \textsc{MH6-FS (Theory)} achieves \textbf{negative static regret (mean $-1.380$\,nats, median $-0.350$\,nats, negative on $11/18$ streams)}---beating the hindsight-best single horizon via soft-pooling diversity---and the lowest $S{=}2$ dynamic regret among our default aggregators ($0.381$\,nats at $\alpha{=}0.04$ vs.\ $0.477$ for \textsc{AdaFS}, $0.627$ for \textsc{DiscHedge}, $0.785$ for \textsc{Equal}, and $0.866$ for \textsc{Hedge}; raising $\alpha\in\{0.10,0.15\}$ further trims $S{=}2$ regret to $0.294$--$0.297$\,nats at virtually flat accuracy $0.7982$--$0.8009$ on non-Insects). Logging step-wise $\eta_t$ inside \textsc{AdaFS} exposes why its extra machinery adds no benefit: $\eta_t$ remains pegged at its upper ceiling $\eta_{\max}{=}4.0$ on \textbf{$94.4\%$ of steps} (mean $\eta_t{=}3.978$), yielding indistinguishable accuracy ($0.7538$ vs.\ $0.7532$, 9W--9L, raw $p{=}0.98$) while hurting calibration (ECE $0.0471$ vs.\ $0.0427$, NLL $0.6414$ vs.\ $0.6374$; note \textsc{MH7-Random-FS} achieves $0.0425$ ECE via extra random-context diversity).
+\end{enumerate}
+
+\subsection{Resolving the Regime-Retrieval Paradox}
+A striking negative result in Table~\ref{tab:main_22} is that augmenting \textsc{Bank6} with a 7th concept-probing memory expert (\textsc{MH7-Concept-FS}: $0.7549$ / $0.6270$) offers only modest gains over \textsc{MH6-FS} ($0.7532$ / $0.6374$) and is slightly outperformed on real streams by simpler covariate-only retrieval (\textsc{MH7-CovOnly-FS}: $0.7587$ / $0.6219$, and $0.7447$ vs.\ $0.7420$ on TabICLv2 in Table~\ref{tab:backbones}).
+
+Experiment~F2 isolates the exact mechanism via a controlled \emph{pure conditional recurring drift} stream where $X\sim\mathcal{N}(0,I_6)$ is strictly stationary while $P_t(Y\mid X)$ alternates cyclically $A\to B\to A\to B$ every $1{,}500$ rows (3 seeds). Figure~\ref{fig:agg}(b) shows the sharp divergence:
+\begin{itemize}[leftmargin=1.1em,itemsep=0.5pt]
+  \item Under stationary $P(X)$, \textsc{CovOnly} retrieval degrades to chance ($48.6\%$ regime hit rate, $57.58\%$ standalone Acc), whereas \textsc{ConceptProbe} identifies matching historical regimes with \textbf{$81.25\%$ hit rate ($+32.64$\,pp)} and $74.25\%$ standalone Acc (\textbf{$+16.67$\,pp} over \textsc{CovOnly}; $+24.88$\,pp over \textsc{FullGrowing}'s $49.37\%$) and leads all multi-horizon ensembles (\textsc{MH7-Concept-FS} $76.68\%$ vs.\ \textsc{MH6-FS} $76.28\%$ and \textsc{MH7-CovOnly-FS} $75.77\%$; note that tuned short \textsc{FIFO-256} reaches $77.74\%$ on this synthetic periodic cadence, confirming that multi-horizon banks hedge unknown period lengths rather than beating an oracle-tuned window).
+  \item Conversely, on real streams where environmental/sensor shifts couple $P_t(X)$ and $P_t(Y\mid X)$ (\textsc{Rialto}, \textsc{Insects}), covariate proximity already tracks regime identity while injecting higher error diversity into the ensemble. Crucially, both Table~\ref{tab:main_22} \textsc{MH7} variants are batch-transductive (scoring historical chunks against current unlabeled $X_t$ summary statistics, unlike single-buffer and \textsc{MH6} policies): removing current-batch $X_t$ look-ahead (Exp~F3C) leaves \textsc{ConceptProbe} nearly unchanged ($0.7755\!\to\!0.7692$ on \textsc{Rialto}, $0.9120\!\to\!0.9120$ on \textsc{GasSensor}) while costing \textsc{CovOnly} $-3.97$\,pp on \textsc{Rialto} ($0.7942\!\to\!0.7545$).
+\end{itemize}
+
+\subsection{Forensic Audits of \textsc{CURE} and \textsc{ADWIN}}
+\label{sec:forensic}
+Experiments~F3, G3, and H1 document two implementation pitfalls that substantially affect benchmark validity:
+(1) \textbf{Duplicate-Row Leakage in \textsc{CURE}:} In naive \textsc{CURE-Legacy} (admitting recent rows immediately without mutual exclusion), $51$--$73$ slots/batch are persistently wasted on duplicate rows ($\approx 958$ unique rows vs.\ $1{,}023$ in \textsc{Dedup}), shifting accuracy by $-1.25$\,pp on \textsc{Insects-Abrupt} and $+2.66$\,pp on \textsc{GasSensor}. Isolating index overlap under strictly identical warmup initialization (Exp~H1, zero step-0 duplicates and $44.0$--$61.6$ persistent duplicates/step thereafter) still shifts accuracy by $-0.82$\,pp on \textsc{Insects-Abrupt} ($0.6057\!\to\!0.5975$), $-0.35$\,pp on \textsc{GasSensor} (NLL $+0.036$), $-0.35$\,pp on \textsc{Rialto}, and $+1.30$\,pp on \textsc{Electricity} ($0.8008\!\to\!0.8138$). Enforcing strict index disjointness ($\mathcal{I}_{\text{lt}} \cap \mathcal{I}_{\text{rec}} = \emptyset$) is therefore essential for clean single-buffer attribution.
+(2) \textbf{Symmetric vs.\ Directional \textsc{ADWIN} (Complete 72-Config Grid):} Standard \textsc{ADWIN-Sym} triggers 19 resets on \textsc{GasSensor} (including resets when accuracy \emph{improves}), collapsing to $0.7000$ Acc / $2.819$ NLL. Restricting resets to error-rate increases (\textsc{ADWIN-DegOnly}) cuts resets from $19\to 6$ and rescues \textbf{$+19.95$\,pp} ($0.8995$ Acc / $0.524$ NLL, $+4.25$\,pp on \textsc{Rialto}). Completing all 72 configurations of the full $3{\times}3{\times}2$ grid ($\delta \in \{0.0005, 0.002, 0.01\} \times \text{keep} \in \{128, 256, 512\} \times \{\text{Sym}, \text{DegOnly}\}$ across 4 streams in Exp~F3+G3) confirms that while aggressive resets can edge \textsc{MH6-FS} on abrupt drift (\textsc{Insects-Abrupt}: best tuned \textsc{ADWIN-DegOnly} $0.6272$ vs.\ \textsc{MH6-FS} $0.6127$), even the single best fixed ADWIN configuration across all 4 streams (\texttt{DegOnly\_d0.0005\_k512}, mean $0.7693$) still trails \textsc{MH6-FS} ($0.7965$) by \textbf{$-2.71$\,pp} (including $-5.80$\,pp on \textsc{Rialto} and $-0.97$\,pp on \textsc{GasSensor}).
+
+\section{Systems Anatomy and 26K Long-Stream Analysis}
+\label{sec:exp_sys}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/fig4_systems_anatomy_and_kvcache.pdf}
+  \vspace{-7pt}
+  \caption{(a) TabICLv2 serving latency anatomy ($D{=}20, C{=}6, B{=}250$, L4): for $W\le 1{,}024$, \texttt{fit()} accounts for $80\%$--$85\%$ of latency ($94\%$--$96\%$ host CPU via \texttt{torch.profiler}); GPU forward dominates only at $W\ge 8{,}192$, while peak VRAM reaches $2.71$\,GiB. (b) $2{\times}4$ factorial separating lazy refresh (\texttt{kv OFF}, dashed) from native KV caching (\texttt{kv ON}, solid): at $R{=}4$, lazy refresh ($1.83\times$--$2.04\times$) plus KV caching compounds to $2.89\times$--$3.10\times$ ($815$--$1{,}044$\,r/s).}
+  \label{fig:sys}
+  \vspace{-6pt}
+\end{figure*}
+
+\subsection{Where Do Milliseconds and VRAM Go? CPU Bottlenecks \& $2{\times}4$ KV-Cache Analysis}
+A central question for streaming database integration is whether TFM serving latency mirrors long-context text LLM engines---where GPU attention and KV-cache storage dominate~\cite{ma2026orbitflow,chen2026retroinfer}---or host-side table preparation. Experiment~C1 profiles TabICLv2 on an NVIDIA L4 ($D{=}20, C{=}6, B{=}250$) across $W \in \{128,\dots,16{,}384\}$, and Experiment~G1 adds \texttt{torch.profiler} kernel attribution and a complete $2{\times}4$ factorial separating lazy refresh from native KV caching (Figure~\ref{fig:sys}):
+\begin{itemize}[leftmargin=1.1em,itemsep=0.5pt]
+  \item \textbf{Host CPU \texttt{fit()} Dominates Small-to-Medium Contexts:} For $W \le 1{,}024$, \textbf{$80\%$--$85\%$ of total step latency} resides inside \texttt{fit()} ($444.8$--$535.2$\,ms vs.\ $75.9$--$131.0$\,ms for \texttt{predict\_proba()}). Kernel-level \texttt{torch.profiler} traces (Exp~G1 \& H4) show this is host-bound at both $n_{\text{estimators}}{=}4$ and TabICLv2's default $n_{\text{estimators}}{=}8$: at $W\in\{128, 1024, 8192\}$, CUDA kernels inside \texttt{fit()} sum to only $32.1$--$32.4$\,ms ($93.3\%$--$95.9\%$ host CPU; at $n_{\text{estimators}}{=}8$, \texttt{fit()} still accounts for $77.5\%$ at $W{=}128$ and $66.7\%$ at $W{=}1{,}024$, while $W{=}8{,}192$ GPU forward doubles to $1{,}582$\,ms; note \texttt{torch.profiler} sums async kernel durations across streams). Crucially, this reflects an engineering gap in \texttt{tabicl==2.0.3}'s stateless \texttt{fit()} wrapper rather than an intrinsic TFM architectural floor. Past $W \ge 8{,}192$, GPU forward ($783.5\!\to\!1{,}769.3$\,ms at $n_{\text{est}}{=}4$) overtakes \texttt{fit()} ($736.7\!\to\!971.5$\,ms), and peak allocated VRAM scales from $0.32$\,GiB ($W{=}128$) to $2.71$\,GiB ($W{=}16{,}384$).
+  \item \textbf{Single-Window $2{\times}4$ Factorial \& Multi-Horizon Differentiated KV Caching:} In microbenchmarks (Exp~C1), \texttt{kv\_cache=True} cuts query latency at $W{=}8{,}192$ by $11.4\times$ ($793.5\!\to\!69.8$\,ms) at only $+5\%$--$23\%$ pure single-instance KV-tensor VRAM ($+26$\,MiB at $W{=}512$, $+82$\,MiB at $W{=}2{,}048$, $+0.36$\,GiB at $W{=}8{,}192$) while doubling \texttt{fit()} build time ($759\!\to\!1{,}491$\,ms), with near-identical outputs ($\max |\Delta p| \le 6.1{\times}10^{-4}$). On single-window slow-drift streams (Figure~\ref{fig:sys}(b)), our $2{\times}4$ factorial shows: \emph{(i)} eager $R{=}1$ caching \emph{slows down} serving ($-8\%$ to $-13\%$); \emph{(ii)} lazy $R{=}4$ refresh without KV yields $1.83\times$--$2.04\times$; and \emph{(iii)} adding \texttt{kv\_cache=True} at $R{=}4$ compounds to \textbf{$2.89\times$--$3.10\times$} ($263\!\to\!815$\,r/s on \textsc{Rialto}, $-0.17$\,pp; $362\!\to\!1{,}044$\,r/s on \textsc{Electricity}, $+0.93$\,pp). Extending KV caching end-to-end to \emph{multi-horizon banks} across 2 slow-drift and 2 fast-drift streams (Exp~H2) exposes two sharp systems lessons: \emph{(a)} naive \emph{uniform} $R{=}4$ KV caching accelerates $2.94\times$--$3.47\times$ over eager but \textbf{catastrophically collapses fast drift} (\textsc{EEG-Eye}: $-22.2$\,pp on \textsc{Bounded3-FS} and $-20.7$\,pp on \textsc{MH6-FS}; \textsc{Insects-Abrupt}: $-6.9$/$-4.9$\,pp) while inflating GPU VRAM $1.8\times$--$4.2\times$; \emph{(b)} \textbf{differentiated KV caching (\textsc{DiffKV-R4})}---keeping short horizons ($W{\le}512$) eager ($R{=}1$, \texttt{kv\_off}) while caching long horizons ($W{\ge}1{,}024$/\textsc{Full}) at $R{=}4$ (\texttt{kv\_on})---delivers \textbf{$1.30\times$--$1.53\times$} speedup over eager on \textsc{Bounded3-FS} ($0.52$--$0.83$\,GiB, beating eager on $3/4$ streams and $-2.37$\,pp on \textsc{EEG-Eye} while rescuing $+19.8$\,pp vs.\ uniform KV) and \textbf{$1.57\times$--$1.86\times$} on \textsc{MH6-FS} ($1.59$--$2.48$\,GiB, $+1.77$\,pp on \textsc{Electricity}, $-0.37$/$-0.45$\,pp on \textsc{Rialto}/\textsc{Insects}, and $-4.03$\,pp vs.\ eager on \textsc{EEG-Eye} while rescuing $+16.7$\,pp vs.\ uniform KV). Importantly, because \texttt{tabicl==2.0.3} binds KV state to each \texttt{TabICLClassifier} instance rather than sharing weights across caches, per-expert caching incurs model-weight replication (plus a retained eager handle in our logged uniform runs), inflating \textsc{DiffKV-R4} VRAM $1.27\times$--$3.11\times$ over eager (still $21\%$--$41\%$ lower than uniform KV: $35\%$--$41\%$ on \textsc{Bounded3}, $21\%$--$26\%$ on \textsc{MH6})---contrasting with Exp~C1's $+5\%$--$23\%$ pure KV-tensor cost and directly motivating shared-weight multi-KV serving APIs.
+\end{itemize}
+
+\subsection{26K Long-Horizon Streams: True End-to-End Pareto Frontier}
+To measure realistic long-running serving costs without post-hoc timing approximation, Experiment~C2 executes 15 policies in \emph{standalone} CUDA-synchronized loops across four 26,000-row real streams (100 batches $= 25{,}000$ test rows each): \textsc{Electricity-26K} (contiguous prefix) and three reduced-stride streams, \textsc{Rialto-26K} ($3.16\times$ stride), \textsc{Covertype-26K} ($4.25\times$), and \textsc{Insects-Reoccurring-26K} ($3.08\times$) (Table~\ref{tab:long26k}, Figure~\ref{fig:pareto}). Notably, relaxing stride from $11.7\times$ (7K) to $3.16\times$ (26K) on \textsc{Rialto} reduces the time span covered by fixed 1,024 rows by $3.7\times$, dropping \textsc{FIFO-1024} accuracy by $-19.3$\,pp ($0.782\!\to\!0.589$)---illustrating how stride compression shifts optimal fixed window sizes. Experiment~G2 re-verifies peak allocated and reserved GPU VRAM in fresh isolated subprocesses (confirming $0.00$\,GiB GPU VRAM for CPU \textsc{CatBoost}/\textsc{LightGBM} and matching TabICLv2 allocations within $2\%$).
+
+\input{tables/tab2_long26k.tex}
+
+\begin{enumerate}[leftmargin=1.2em,itemsep=1pt]
+  \item \textbf{Unbounded Context VRAM \& Tail-Latency Explosion:} Over 100 batches, \textsc{FullGrowing} climbs to \textbf{$9.36$\,GiB allocated ($14.21$\,GiB reserved) VRAM} and $6.82$\,s/batch tail-10 latency on \textsc{Covertype-26K} ($54$ features), and \textbf{$6.11$\,GiB allocated ($9.29$\,GiB reserved) VRAM} / $5.49$\,s tail-10 latency on \textsc{Insects-26K}---while collapsing to $57.42\%$ accuracy on \textsc{Insects-26K}. Meanwhile, full \textsc{MH6-FS} averages $6.12$\,s/batch ($8.04$\,s/batch tail-10, $\approx 41$\,r/s), $2.3\times$--$2.7\times$ slower than \textsc{FullGrowing}.
+  \item \textbf{$O(1)$ \textsc{Bounded3-FS} Caps VRAM but Trades Slow-Drift Accuracy:} Across all four 26K streams, \textsc{Bounded3-FS} caps peak allocated VRAM at $0.29$--$0.93$\,GiB (mean $0.59$\,GiB, \textbf{$7.1\times$--$10.1\times$ VRAM reduction} vs.\ \textsc{FullGrowing}), keeps latency bounded (mean $1.71$--$2.50$\,s/batch; tail-10 $1.73$--$2.24$\,s/batch, $1.8\times$--$3.0\times$ faster than \textsc{FullGrowing}), and beats \textsc{FIFO-2048} ($73.31\%$), \textsc{CURE-style} ($72.24\%$), \textsc{FIFO-1024} ($69.69\%$), and \textsc{DualFIFO} ($69.34\%$) by $+1.76$ to $+5.73$\,pp ($+17.30$\,pp over \textsc{FullGrowing} on \textsc{Insects-26K}). However, on long slow-drift streams requiring $>2{,}048$ rows (\textsc{Rialto-26K}, \textsc{Covertype-26K}), \textsc{Bounded3-FS} trails \textsc{FullGrowing} by $-9.9$ to $-10.5$\,pp (matching \textsc{FIFO-2048} at $2.3\times$--$2.6\times$ its latency).
+  \item \textbf{Pre-Execution \textsc{MH6-Sparse-M2} vs.\ CPU GBDTs:} Selecting Top-2 experts \emph{before} GPU dispatch, \textsc{MH6-Sparse-M2} reaches \textbf{$79.76\%$ 4-stream mean accuracy} ($0.559$\,NLL)---retaining $99.5\%$ of \textsc{MH6-FS}'s accuracy ($80.16\%$) and beating \textsc{FullGrowing} by $+3.95$\,pp ($75.81\%$) and \textsc{MH6-Equal} by $+4.85$\,pp ($74.91\%$)---at a real speedup of \textbf{$1.56\times$--$3.20\times$} over \textsc{MH6-FS}. Step-level tracing on \textsc{Insects-26K} (Exp~G2) confirms it selects \textsc{FullGrowing} as a prediction expert on only $17/100$ steps ($0/10$ tail-10) and dispatches it $10/100$ times as a probe ($1/10$ tail-10), running \textbf{$1.48\times$ faster than \textsc{FullGrowing}} ($207.8$\,s vs.\ $308.5$\,s; $3.02\times$ faster on tail-10) while gaining $+16.65$\,pp (three near-zero dips at steps 28, 30, 100 are single-class bursts hitting the constant-class fallback). Two key trade-offs remain: \emph{(i)} because periodic probes still invoke \textsc{FullGrowing}, \textsc{Sparse-M2} retains \emph{unbounded $O(t)$ peak VRAM} ($5.37$\,GiB mean; $9.36$\,GiB on \textsc{Covertype-26K}) and runs $32\%$--$44\%$ slower than \textsc{FullGrowing} on \textsc{Rialto-26K}/\textsc{Covertype-26K}; and \emph{(ii)} on low-dimensional \textsc{Electricity-26K}, CPU \textsc{CatBoost-W1024} finishes in $12.0$\,s ($2{,}083$\,r/s, $0.00$\,GiB GPU VRAM, \textbf{$37\times$ faster than \textsc{MH6-FS}}) with the highest accuracy overall ($0.8019$), though GBDTs lag TFMs by $20$--$34$\,pp on high-cardinality \textsc{Rialto-26K} and \textsc{Covertype-26K}.
+  \item \textbf{Truly Unstrided (\texttt{stride=1}) 26K Validation (Exp~H3):} Re-running 6 core policies on contiguous unstrided 26,000-row prefixes confirms both regimes without stride distortion: on unstrided \textsc{Rialto-26K}, \textsc{MH6-Sparse-M2} leads overall ($0.8196$ Acc / $0.5516$ NLL vs.\ \textsc{FullGrowing} $0.8136$), while faithful \textsc{CURE} ($0.7174$, $0.39$\,GiB) beats \textsc{Bounded3-FS} ($0.6777$) and \textsc{FIFO-1024/2048} ($0.6614$/$0.6510$) under tight VRAM; on unstrided \textsc{Insects-Reoccurring-26K} (where the final 5 batches contain single-class bursts triggering the constant-class fallback), \textsc{FullGrowing} collapses to $0.2508$ ($6.11$\,GiB) and faithful \textsc{CURE} to $0.3755$, whereas \textsc{MH6-Sparse-M2} ($0.5040$, $1.45\times$ faster than \textsc{FullGrowing}) and $O(1)$ \textsc{Bounded3-FS} ($0.5034$, $0.65$\,GiB, $9.3\times$ less VRAM) gain \textbf{$+25.3$\,pp} over \textsc{FullGrowing} and \textbf{$+12.8$\,pp} over faithful \textsc{CURE}.
+\end{enumerate}
+
+\section{Generalization, Boundaries, and Stability}
+\label{sec:exp_ext}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/fig5_long26k_pareto_and_latency.pdf}
+  \vspace{-6pt}
+  \caption{(a) End-to-end 26K Pareto frontier across 4 streams (larger markers = higher peak allocated GPU VRAM; includes \textsc{FIFO-2048}). \textsc{MH6-Sparse-M2} reaches $79.76\%$ Acc ($+3.95$\,pp over \textsc{FullGrowing}) at $3.03$\,s/batch ($2.0\times$ faster than \textsc{MH6-FS}, still $5.37$\,GiB mean peak VRAM); \textsc{Bounded3-FS} reaches $75.07\%$ at $0.59$\,GiB VRAM ($9.3\times$ smaller). (b) Step latency trajectories on \textsc{Covertype-26K} and \textsc{Insects-26K}.}
+  \label{fig:pareto}
+  \vspace{-6pt}
+\end{figure*}
+
+\subsection{Cross-Backbone Alignment (TabICLv2, TabICLv1.1, TabDPT)}
+Table~\ref{tab:backbones} and Figure~\ref{fig:ext}(b) evaluate three distinct TFM checkpoints under identical strictly causal preprocessing across 10 real streams (6 non-Insects + 2 Insects + 2 I.I.D.). For TabDPT (\texttt{tabdpt1\_3.safetensors}), we explicitly set \texttt{context\_size} $= \min(N, 4096)$ across all 10 streams to match its supported inference budget and prevent OOM on 128D data. Across \emph{all three backbones}, \textsc{MH6-FS (Theory)} beats \textsc{FullGrowing} ($+2.86$\,pp on TabICLv2, $+2.31$\,pp on TabICLv1.1, $+2.04$\,pp on TabDPT), \textsc{DualFIFO} ($+3.60$--$3.69$\,pp), \textsc{CURE-style (Dedup)} ($+2.03$--$2.91$\,pp), \textsc{ADWIN-DegOnly}, and \textsc{MH6-Equal} ($+0.73$--$2.33$\,pp), confirming that the multi-horizon advantage is backbone-agnostic.
+
+\input{tables/tab3_backbones.tex}
+
+\subsection{True Label-Delay Regime Reversal ($\tau \in \{0,1,2,4,8\}$)}
+Experiment~E2 evaluates true FIFO label-arrival delays $\tau \in \{0, 1, 2, 4, 8\}$ batches (up to $2{,}000$ unlabeled rows before ground truth arrives) across 7 diverse drifting streams (\textsc{Rialto}, \textsc{NOAA}, \textsc{Electricity}, \textsc{Airlines}, \textsc{EEG}, \textsc{Insects-Abrupt}, \textsc{Insects-Reoccurring}) over aligned 24-batch horizons. Figure~\ref{fig:ext}(a) reveals an unexpected \textbf{Label-Delay Regime Reversal}:
+\begin{itemize}[leftmargin=1.1em,itemsep=0.5pt]
+  \item At $\tau{=}0$, \textsc{MH6-FS} leads \textsc{FullGrowing} by $+3.22$\,pp ($0.7121$ vs.\ $0.6799$; NLL $0.732$ vs.\ $0.852$).
+  \item At moderate delay $\tau\in\{1,2\}$, \textsc{MH6-FS} ties \textsc{FullGrowing} in accuracy ($0.6457$ vs.\ $0.6460$; $0.6375$ vs.\ $0.6375$) while keeping superior NLL ($0.900$ vs.\ $0.974$; $0.955$ vs.\ $1.018$) and beating \textsc{DualFIFO} / \textsc{FIFO-1024} by $+3.57$/$+3.08$\,pp at $\tau{=}1$ and $+4.55$/$+4.35$\,pp at $\tau{=}2$.
+  \item At \textbf{severe delay $\tau\in\{4,8\}$}, short sliding windows collapse sharply (\textsc{FIFO-128} drops $-13.7$\,pp to $0.5064$; \textsc{FIFO-1024} drops $-8.1$\,pp to $0.5961$) because the ``most recent'' labeled rows are already $1{,}000$--$2{,}000$ steps stale yet have high variance. Consequently, \textbf{\textsc{FullGrowing} beats \textsc{MH6-FS} on $5/7$ streams and ranks \#1 overall on $4/7$ streams} ($0.6342$ at $\tau{=}4$, $0.6364$ at $\tau{=}8$ vs.\ \textsc{MH6-FS} $0.6127$/$0.6142$), while NLL leadership shifts from \textsc{MH6-FS} at $\tau{=}4$ ($1.019$ vs.\ $1.032$ for \textsc{MH6-Equal}) to \textsc{MH6-Equal} at $\tau{=}8$ ($0.965$ vs.\ $1.015$ for \textsc{FullGrowing}).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/fig6_delay_reversal_and_backbones.pdf}
+  \vspace{-6pt}
+  \caption{(a) \emph{Label-Delay Reversal} across 7 streams (Exp~E2): \textsc{MH6-FS} leads at $\tau{=}0$, ties at $\tau{\in}\{1,2\}$ with better NLL, and reverses at $\tau{\ge}4$ (\textsc{FullGrowing} beats \textsc{MH6-FS} on $5/7$, \#1 on $4/7$). (b) Cross-backbone consistency (Exp~D).}
+  \label{fig:ext}
+  \vspace{-6pt}
+\end{figure*}
+
+\subsection{Streaming Regression: Feature Observability Matters}
+Table~\ref{tab:regression} reports strictly causal streaming regression (TabICLRegressor, NRMSE normalized by warmup target std; because regression uses normalized squared error rather than log-loss, Theorem~\ref{thm:fs}'s log-loss mixability proof does not directly apply, so we denote the online weights as \textsc{Norm.\ MSE}). When explicit calendar columns are observed, temporal drift behaves largely as covariate shift, so \textsc{FullGrowing} leads ($0.9163$ NRMSE) and \textsc{MH6-FS} incurs a $2.06\%$ overhead ($0.9352$) while still outperforming \textsc{FIFO-1024} ($0.9681$), \textsc{ADWIN} ($0.9879$), and \textsc{MH6-Equal} ($0.9540$). Uniformly stripping \emph{all} calendar/time columns flips the ranking: multi-horizon exponential weighting leads all 11 policies, with \textsc{MH6-Hedge} ($1.3290$, $R^2{=}0.210$) and \textsc{MH6-FS} ($1.3291$, $R^2{=}0.209$) tying for best mean NRMSE ahead of \textsc{FullGrowing} ($1.3484$) and \textsc{CatBoost-Full} ($1.3535$). Transparently, this gain is concentrated on \textsc{Bike-Sharing-Latent} ($2.1434\!\to\!2.0644$), whereas \textsc{Beijing-PM2.5-Latent} ($0.9395$ vs.\ $0.9583$) and \textsc{Metro-Traffic-Latent} ($0.9623$ vs.\ $0.9645$) remain slightly favorable to \textsc{FullGrowing}.
+
+\input{tables/tab4_regression.tex}
+
+\subsection{Batch-Size Sensitivity and 5-Seed Stability}
+\noindent\textbf{Batch Size ($B \in \{50, 100, 250, 500\}$, Exp~C3).} Evaluating identical $3{,}000$-row test horizons on \textsc{Rialto}, \textsc{Electricity}, and \textsc{Insects-Abrupt} confirms that finer batches amplify adaptation gains on abrupt drift (\textsc{Insects-Abrupt} $B{=}50$: \textsc{MH6-FS} $0.6947$ vs.\ \textsc{FullGrowing} $0.5727$, $+12.2$\,pp; $B{=}500$: $0.5297$ vs.\ $0.5267$), whereas on \textsc{Rialto} \textsc{MH6-FS} stays within $0.44$\,pp of \textsc{FullGrowing} across all four batch sizes ($0.838$--$0.842$) while \textsc{FIFO-128} stays below $0.46$.
+
+\noindent\textbf{Five-Seed Stability (Exp~C4).} Table~\ref{tab:5seed} reports mean $\pm$ std across TabICLv2 \texttt{random\_state} $\in \{0..4\}$ on four diverse streams. Seed variance is tiny ($\le 0.0035$ for \textsc{MH6-FS}), confirming algorithmic stability (note that natural stream ordering is fixed, so cross-stream Wilcoxon tests in Table~\ref{tab:main_22} govern generalization). Consistent with Table~\ref{tab:main_22}, \textsc{MH6-Equal} slightly leads on \textsc{Insects-Abrupt} ($0.6359$ vs.\ $0.6112$) and \textsc{Electricity} ($0.8022$ vs.\ $0.7999$), whereas \textsc{MH6-FS} leads on \textsc{Rialto} ($+2.25$\,pp over \textsc{Equal}) and \textsc{House-IID}.
+
+\input{tables/tab5_5seed.tex}
+
+\section{Takeaways and Deployment Guide}
+\label{sec:takeaways}
+
+\begin{table}[t]
+\centering
+\caption{Practitioner decision guide for deploying frozen TFMs on evolving tabular streams (Sections~\ref{sec:exp_main}--\ref{sec:exp_ext}).}
+\label{tab:guide}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{0.86}
+\begin{tabularx}{\columnwidth}{l l X}
+\toprule
+\textbf{Workload Regime} & \textbf{Recommended} & \textbf{Key System Trade-off} \\
+\midrule
+Unknown drift, $\tau{\le}2$ & \textsc{MH6-FS} & \#1 primary Acc/NLL/ECE; neg.\ static regret; zero $\eta$ tuning. \\
+Strict VRAM ($<1$\,GiB) & \textsc{Bounded3-FS} & $7$--$10\times$ less VRAM vs.\ \textsc{Full}; $-10$\,pp on slow 26K drift. \\
+Long stream ($>10$K) & \textsc{MH6-Sparse-M2} & $1.56$--$3.20\times$ faster vs.\ \textsc{MH6-FS}; still $O(t)$ peak VRAM. \\
+Multi-horizon KV & \textsc{DiffKV-R4} & $1.3$--$1.9\times$ vs.\ eager ($1.3$--$3.1\times$ VRAM); $-21\%$--$41\%$ VRAM \& $+19.8$\,pp vs.\ unif.\ KV. \\
+Low-$D$ high thr. & \textsc{CatBoost-W1024} & $0.00$\,GiB GPU VRAM, $2{,}083$\,r/s ($37\times$) on \textsc{Elec.-26K}. \\
+Severe delay ($\tau{\ge}4$) & \textsc{FullGrow}/\textsc{Eq} & Reversal ($5/7$ vs.\ \textsc{MH6}, $4/7$ \#1); \textsc{Eq} for $\tau{=}8$ NLL. \\
+Streaming reg. & \textsc{Full}/\textsc{MH6-FS} & \textsc{Full} leads if cal.\ observed; \textsc{MH6-Hedge/FS} tie if stripped. \\
+Fixed-$P(X)$ recur. & \textsc{MH7-Concept} & $81.3\%$ hit ($+16.7$\,pp vs.\ \textsc{CovOnly}); omit if coupled. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{tcolorbox}[takeawaybox,title={Seven Actionable EA\&B Takeaways (T1--T7)}]
+\scriptsize
+\begin{enumerate}[leftmargin=1.1em,itemsep=0.2pt,topsep=0.1pt]
+  \item[\textbf{T1}] \textbf{No single window is safe across domains:} fast drift hurts long contexts ($-16$\,pp), while high-cardinality streams hurt short windows ($-44$\,pp).
+  \item[\textbf{T2}] \textbf{Multi-horizon banks beat single buffers:} faithful Lee et al.\ \textsc{CURE} ($+3.60$\,pp, $p_{\text{Holm}}{=}0.013$), \textsc{CURE-style}, and fixed buffers trail \textsc{MH6-FS} ($p_{\text{Holm}}\le 0.015$, All-18); gains over unbounded \textsc{FullGrowing} concentrate on fast drift.
+  \item[\textbf{T3}] \textbf{Use theory-covered Fixed-Share ($\eta{=}1$, unclipped NLL):} negative static regret (mean $-1.38$\,nats), avoids \textsc{AdaFS}'s $94.4\%$ clamping, prevents \textsc{Equal}'s non-Insects drop ($+1.46$\,pp), and cuts NLL $-0.090$\,nats vs.\ hard selection ($+0.272$\,nat Jensen bonus).
+  \item[\textbf{T4}] \textbf{Match retrieval to coupling:} skip concept probing on coupled streams (Table~\ref{tab:main_22} \textsc{CovOnly} uses batch $X_t$); enable \textsc{ConceptProbe} on fixed-$P(X)$ recurrence.
+  \item[\textbf{T5}] \textbf{Optimize host \texttt{fit()} + differentiated KV caching:} $93\%$--$96\%$ of \texttt{tabicl} \texttt{fit()} is host CPU ($n_{\text{est}}\in\{4,8\}$); single-window lazy $R{=}4$ + KV yields $2.89\times$--$3.10\times$, while multi-horizon \textsc{DiffKV-R4} gives $1.30\times$--$1.86\times$ over eager ($-21\%$--$41\%$ VRAM and up to $+19.8$\,pp vs.\ uniform KV; shared-weight multi-KV APIs needed to eliminate handle replication).
+  \item[\textbf{T6}] \textbf{Balance 26K VRAM, latency, and GBDTs:} \textsc{FullGrowing} hits $9.36$\,GiB; \textsc{Bounded3-FS} stays $<1$\,GiB; \textsc{Sparse-M2} runs $1.56\times$--$3.20\times$ faster than \textsc{MH6-FS} (still $O(t)$ peak VRAM); CPU \textsc{CatBoost-W1024} leads \textsc{Elec.-26K} at $37\times$ throughput.
+  \item[\textbf{T7}] \textbf{Monitor label delay $\tau$:} at $\tau\ge 4$, disable aggressive short-window forgetting (\textsc{FullGrowing} beats \textsc{MH6-FS} on $5/7$ streams, \#1 on $4/7$).
+\end{enumerate}
+\end{tcolorbox}
+
+\section{Related Work}
+\label{sec:related}
+\noindent\textbf{DSMS, In-DB Analytics \& Serving.} Classical DSMSs formalized sliding windows and watermarks~\cite{arasu2006cql,akidau2015dataflow}; ML-in-DB embeds model lifecycles in relational engines~\cite{kumar2017data,zeng2026neurida}. Recent PVLDB work studies drift-aware benchmarking~\cite{liu2026driftbench} and LLM KV-cache serving~\cite{ma2026orbitflow,chen2026retroinfer}; we extend this to frozen TFMs, exposing host-CPU \texttt{fit()} bottlenecks and delayed-label reversal.
+
+\noindent\textbf{TFMs \& Streaming Context.} Pretrained TFMs~\cite{muller2022transformers,hollmann2023tabpfn,hollmann2025tabpfn} scale via two-stage attention (\textsc{TabICL}/\textsc{TabICLv2}~\cite{qu2025tabicl,qu2026tabiclv2}) and real-data pretraining (\textsc{TabDPT}~\cite{ma2024tabdpt}), alongside retrieval~\cite{thomas2024localpfn} and drift pretraining~\cite{helli2024drift}. Beyond online trees~\cite{gama2014survey,bifet2007adwin,gomes2017arf,montiel2021river}, recent works studied sliding windows~\cite{lourenco2026evolving}, \textsc{CURE} vs.\ \textsc{DualFIFO}~\cite{lee2026bounded}, and re-encoding~\cite{verma2026rethinking}; we unify 31 policies across 26 streams with online aggregation~\cite{vovk1990aggregating,herbster1998tracking,derooij2014follow,adamskiy2016closer,joulani2013online} and CUDA-synchronized 26K/KV profiling.
+
+\section{Threats to Validity and Limitations}
+\label{sec:limitations}
+(1) \textbf{Sampling:} 24-batch \texttt{stride}/\texttt{prefix} alters drift cadence; our 26K suite pairs strided runs with contiguous \texttt{stride=1} validation on \textsc{Electricity}, \textsc{Rialto}, and \textsc{Insects-Reoccurring}. \textsc{Bank} (15.5\%) and \textsc{ClickPred} show near-zero drift; \textsc{Nomao}, \textsc{Covertype}, and \textsc{Phishing} follow OpenML order.
+(2) \textbf{Baselines:} We evaluate faithful Lee et al.\ \textsc{CURE} and \textsc{CURE-style}; GBDTs use 150 trees over \texttt{OrdinalEncoder} features without native \texttt{cat\_features}; we omit \textsc{SRP}, \textsc{TabPFNv2}, and gated \textsc{TabPFNv2.5}.
+(3) \textbf{Systems \& Theory:} Profiling uses one L4 and \texttt{tabicl==2.0.3} ($n_{\text{est}}\in\{4,8\}$); faster GPUs or stateful preprocessing shift the CPU/GPU crossover $W$; regression spans 4 streams; Propositions~\ref{prop:envelope}--\ref{prop:rot} model an idealized risk envelope.
+
+\section{Conclusion}
+\label{sec:conclusion}
+Frozen TFMs turn stream adaptation into context management. Across 26 streams and 26K benchmarks, no single buffer is cross-domain robust, whereas theory-grounded Fixed-Share over a multi-horizon bank outperforms every single-buffer (incl.\ faithful \textsc{CURE}) and non-TFM baseline without adaptive heuristics (\#1 of 16 primary methods; gains over \textsc{FullGrowing} on fast drift). Our anatomy---host-CPU \texttt{fit()}, \textsc{DiffKV-R4}, $O(1)$ \textsc{Bounded3-FS}, \textsc{MH6-Sparse-M2}, CPU GBDTs, and $\tau{\ge}4$ reversal---guides streaming TFM engines.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}

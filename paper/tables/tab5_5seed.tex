@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\caption{Five-seed stability (mean $\pm$ std over TabICLv2 \texttt{random\_state} $\in\{0..4\}$, all key policies reported transparently).}
+\label{tab:5seed}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.90}
+\begin{tabular}{l cccc}
+\toprule
+\textbf{Policy} & \textbf{Rialto} & \textbf{Electricity} & \textbf{Ins.-Abrupt} & \textbf{House-IID} \\
+\midrule
+FullGrowing & 0.8325$\pm$0.0021 & 0.7873$\pm$0.0065 & 0.5853$\pm$0.0028 & 0.8985$\pm$0.0015 \\
+FIFO-128 & 0.3880$\pm$0.0019 & 0.7999$\pm$0.0010 & 0.6516$\pm$0.0014 & 0.8626$\pm$0.0007 \\
+FIFO-1024 & 0.7821$\pm$0.0019 & 0.7975$\pm$0.0046 & 0.5547$\pm$0.0015 & 0.8910$\pm$0.0005 \\
+DualFIFO & 0.7813$\pm$0.0017 & 0.7957$\pm$0.0067 & 0.5780$\pm$0.0007 & 0.8901$\pm$0.0010 \\
+CURE-style (Dedup) & 0.7631$\pm$0.0029 & 0.7972$\pm$0.0099 & 0.6070$\pm$0.0030 & 0.8902$\pm$0.0004 \\
+Bounded3-FS & 0.8137$\pm$0.0016 & 0.7976$\pm$0.0023 & 0.6007$\pm$0.0008 & 0.8935$\pm$0.0005 \\
+MH6-Equal & 0.8105$\pm$0.0020 & 0.8022$\pm$0.0029 & 0.6359$\pm$0.0007 & 0.8941$\pm$0.0007 \\
+\rowcolor{gray!10} MH6-FS (Theory) & 0.8330$\pm$0.0024 & 0.7999$\pm$0.0034 & 0.6112$\pm$0.0009 & 0.8952$\pm$0.0003 \\
+CatBoost-1K & 0.6670$\pm$0.0031 & 0.8139$\pm$0.0023 & 0.5387$\pm$0.0017 & 0.8823$\pm$0.0014 \\
+\bottomrule
+\end{tabular}
+\end{table}

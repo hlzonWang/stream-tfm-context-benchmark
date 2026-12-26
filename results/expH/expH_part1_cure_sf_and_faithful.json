@@ -1,0 +1,494 @@
+{
+  "single_factor_duplication_repaired": {
+    "Rialto": {
+      "CURE_Dedup": {
+        "metrics": {
+          "acc": 0.7633333333333333,
+          "f1": 0.7626965894527828,
+          "auc": 0.9700614798522155,
+          "nll": 0.7014578166673682,
+          "brier": 0.3179050144150286,
+          "ece": 0.025066551272417595
+        },
+        "mean_unique_rows": 1023.0,
+        "mean_duplicates": 0.0,
+        "step0_duplicates": 0,
+        "steps_1plus_mean_duplicates": 0.0,
+        "min_steps_1plus_duplicates": 0,
+        "max_duplicates": 0
+      },
+      "CURE_SingleFactor_Dup": {
+        "metrics": {
+          "acc": 0.7598333333333334,
+          "f1": 0.7590586659842219,
+          "auc": 0.9707327073335833,
+          "nll": 0.6985292414218042,
+          "brier": 0.32026593390573027,
+          "ece": 0.029441988354089354
+        },
+        "mean_unique_rows": 973.0416666666666,
+        "mean_duplicates": 49.958333333333336,
+        "step0_duplicates": 0,
+        "steps_1plus_mean_duplicates": 52.130434782608695,
+        "min_steps_1plus_duplicates": 15,
+        "max_duplicates": 125
+      }
+    },
+    "Electricity": {
+      "CURE_Dedup": {
+        "metrics": {
+          "acc": 0.8008333333333333,
+          "f1": 0.7943542055210303,
+          "auc": 0.8825964974033991,
+          "nll": 0.4418669543896711,
+          "brier": 0.28338514633310047,
+          "ece": 0.053563257229730814
+        },
+        "mean_unique_rows": 1023.0,
+        "mean_duplicates": 0.0,
+        "step0_duplicates": 0,
+        "steps_1plus_mean_duplicates": 0.0,
+        "min_steps_1plus_duplicates": 0,
+        "max_duplicates": 0
+      },
+      "CURE_SingleFactor_Dup": {
+        "metrics": {
+          "acc": 0.8138333333333333,
+          "f1": 0.8072236702179756,
+          "auc": 0.8790891479457248,
+          "nll": 0.43629396638816287,
+          "brier": 0.27862341312536987,
+          "ece": 0.04234769589416964
+        },
+        "mean_unique_rows": 966.125,
+        "mean_duplicates": 56.875,
+        "step0_duplicates": 0,
+        "steps_1plus_mean_duplicates": 59.34782608695652,
+        "min_steps_1plus_duplicates": 12,
+        "max_duplicates": 128
+      }
+    },
+    "GasSensor_Drift": {
+      "CURE_Dedup": {
+        "metrics": {
+          "acc": 0.9276666666666666,
+          "f1": 0.9253419782085354,
+          "auc": 0.9972274203439238,
+          "nll": 0.1897075957287114,
+          "brier": 0.08859146123829433,
+          "ece": 0.03992292219829802
+        },
+        "mean_unique_rows": 1023.0,
+        "mean_duplicates": 0.0,
+        "step0_duplicates": 0,
+        "steps_1plus_mean_duplicates": 0.0,
+        "min_steps_1plus_duplicates": 0,
+        "max_duplicates": 0
+      },
+      "CURE_SingleFactor_Dup": {
+        "metrics": {
+          "acc": 0.9241666666666667,
+          "f1": 0.9239782653254464,
+          "auc": 0.9954088122832007,
+          "nll": 0.22568069728259976,
+          "brier": 0.10480947859198793,
+          "ece": 0.02041875967711114
+        },
+        "mean_unique_rows": 980.7916666666666,
+        "mean_duplicates": 42.208333333333336,
+        "step0_duplicates": 0,
+        "steps_1plus_mean_duplicates": 44.04347826086956,
+        "min_steps_1plus_duplicates": 7,
+        "max_duplicates": 120
+      }
+    },
+    "Insects_abrupt": {
+      "CURE_Dedup": {
+        "metrics": {
+          "acc": 0.6056666666666667,
+          "f1": 0.5940252065646188,
+          "auc": 0.9070833647409805,
+          "nll": 0.9640357125589938,
+          "brier": 0.5221131692769753,
+          "ece": 0.04149193140704577
+        },
+        "mean_unique_rows": 1023.0,
+        "mean_duplicates": 0.0,
+        "step0_duplicates": 0,
+        "steps_1plus_mean_duplicates": 0.0,
+        "min_steps_1plus_duplicates": 0,
+        "max_duplicates": 0
+      },
+      "CURE_SingleFactor_Dup": {
+        "metrics": {
+          "acc": 0.5975,
+          "f1": 0.5862808690851306,
+          "auc": 0.9035712025494873,
+          "nll": 0.9830798419616893,
+          "brier": 0.5305941678006745,
+          "ece": 0.03080780127015318
+        },
+        "mean_unique_rows": 964.0,
+        "mean_duplicates": 59.0,
+        "step0_duplicates": 0,
+        "steps_1plus_mean_duplicates": 61.56521739130435,
+        "min_steps_1plus_duplicates": 32,
+        "max_duplicates": 113
+      }
+    }
+  },
+  "faithful_cure_22_streams": {
+    "Rialto": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.7691666666666667,
+        "f1": 0.7703757047625583,
+        "auc": 0.972566920057338,
+        "nll": 0.6714589815900387,
+        "brier": 0.3054624238366894,
+        "ece": 0.016328029364888703
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 16.06488001899993
+    },
+    "NOAA_Weather": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.8053333333333333,
+        "f1": 0.7742626137528956,
+        "auc": 0.86798720619172,
+        "nll": 0.4184253323560727,
+        "brier": 0.27009460640536664,
+        "ece": 0.010296056576162107
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 14.717617217999987
+    },
+    "Electricity": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.8065,
+        "f1": 0.8003266261978862,
+        "auc": 0.8864966634122147,
+        "nll": 0.43980337227440486,
+        "brier": 0.28096239992226874,
+        "ece": 0.05828743715192684
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 14.629990732000124
+    },
+    "Airlines": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.63,
+        "f1": 0.6176579563484796,
+        "auc": 0.665446418984485,
+        "nll": 0.64320828020643,
+        "brier": 0.4524526766479711,
+        "ece": 0.017976879892649872
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 14.753223656000046
+    },
+    "GasSensor_Drift": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.93,
+        "f1": 0.9286627916866032,
+        "auc": 0.9968334739111623,
+        "nll": 0.1923391459249058,
+        "brier": 0.09238693880917928,
+        "ece": 0.037299904228002154
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 34.826688059999924
+    },
+    "EEG_Eye_State": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.5998333333333333,
+        "f1": 0.5960192047635522,
+        "auc": 0.6257941599455803,
+        "nll": 1.3492951202468633,
+        "brier": 0.6518596407262345,
+        "ece": 0.2782695623749229
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 16.17980204299988
+    },
+    "GesturePhase": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.44216666666666665,
+        "f1": 0.42251291589212014,
+        "auc": 0.7348445684698293,
+        "nll": 1.6845257381598113,
+        "brier": 0.7696224795785483,
+        "ece": 0.21658697467341634
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 18.26306476400009
+    },
+    "Nomao": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.94,
+        "f1": 0.9299359264046971,
+        "auc": 0.985559413368186,
+        "nll": 0.15194448146710718,
+        "brier": 0.0899025769465321,
+        "ece": 0.01318492255004151
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 33.06269591899991
+    },
+    "Covertype": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.666,
+        "f1": 0.5112648416580479,
+        "auc": 0.8191255152393493,
+        "nll": 0.9138929978796377,
+        "brier": 0.4674546987877494,
+        "ece": 0.042930388997758334
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 21.488656253000045
+    },
+    "Bank_Marketing": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.9661666666666666,
+        "f1": 0.5402689313517339,
+        "auc": 0.9618971267033283,
+        "nll": 0.07656616705513995,
+        "brier": 0.04615171693083876,
+        "ece": 0.00800995290826909
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 15.817689359999804
+    },
+    "ClickPred_KDD12": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.6881666666666667,
+        "f1": 0.5487538576098545,
+        "auc": 0.595144690527241,
+        "nll": 0.5750222942367731,
+        "brier": 0.3929098425270946,
+        "ece": 0.018022924528499438
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 15.03376068700004
+    },
+    "Phishing": {
+      "group": "non_insects_drifting",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.9631666666666666,
+        "f1": 0.9627704187898314,
+        "auc": 0.9950680690864788,
+        "nll": 0.08976949953853436,
+        "brier": 0.05455929588347607,
+        "ece": 0.007088389107264037
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 17.91872301100011
+    },
+    "Insects_abrupt": {
+      "group": "insects_taxonomy",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.6171666666666666,
+        "f1": 0.6107871512125004,
+        "auc": 0.9090753633850305,
+        "nll": 0.9410787241143356,
+        "brier": 0.506625458218148,
+        "ece": 0.026164763609451715
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 18.749169159000076
+    },
+    "Insects_abrupt_imb": {
+      "group": "insects_taxonomy",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.6843333333333333,
+        "f1": 0.5367608240914267,
+        "auc": 0.9010220151477419,
+        "nll": 0.846616194319228,
+        "brier": 0.4456118194285254,
+        "ece": 0.034962669943399076
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 18.497960930999852
+    },
+    "Insects_gradual": {
+      "group": "insects_taxonomy",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.6043333333333333,
+        "f1": 0.5699715966205958,
+        "auc": 0.9041277833217793,
+        "nll": 1.0049101751994685,
+        "brier": 0.5199870876805492,
+        "ece": 0.0846040716880326
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 18.767598863999865
+    },
+    "Insects_incremental": {
+      "group": "insects_taxonomy",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.6061666666666666,
+        "f1": 0.6010866082956745,
+        "auc": 0.9103339650492357,
+        "nll": 0.9682082653144107,
+        "brier": 0.5318844509996203,
+        "ece": 0.08160400764334728
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 18.469834463000097
+    },
+    "Insects_incremental_abrupt": {
+      "group": "insects_taxonomy",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.6133333333333333,
+        "f1": 0.6050009947441288,
+        "auc": 0.8995451486813267,
+        "nll": 0.9590443110486191,
+        "brier": 0.5092797049922525,
+        "ece": 0.03498542531363654
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 18.50707060500008
+    },
+    "Insects_incremental_reoccurring": {
+      "group": "insects_taxonomy",
+      "is_iid": false,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.578,
+        "f1": 0.5674268008153173,
+        "auc": 0.8767964311052682,
+        "nll": 1.0989689613491087,
+        "brier": 0.5504149795378587,
+        "ece": 0.030530480088300886
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 18.673904164000078
+    },
+    "House16H_IID": {
+      "group": "stationary_iid",
+      "is_iid": true,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.8745,
+        "f1": 0.8555537520200653,
+        "auc": 0.9480913838468833,
+        "nll": 0.2839572694850591,
+        "brier": 0.17639649500855323,
+        "ece": 0.007498541271623741
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 15.894417466999812
+    },
+    "Magic_IID": {
+      "group": "stationary_iid",
+      "is_iid": true,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.8771666666666667,
+        "f1": 0.860111875701398,
+        "auc": 0.9298841827614428,
+        "nll": 0.30405026738212587,
+        "brier": 0.1838126754496543,
+        "ece": 0.01605554513384927
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 15.740051057000073
+    },
+    "Phoneme_IID": {
+      "group": "stationary_iid",
+      "is_iid": true,
+      "n_steps": 17,
+      "metrics": {
+        "acc": 0.8670588235294118,
+        "f1": 0.8462045919257811,
+        "auc": 0.9410172385262126,
+        "nll": 0.2889910992581957,
+        "brier": 0.18261373764888186,
+        "ece": 0.022230227421928032
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1022.5882352941177,
+      "wall_s": 10.342548051999984
+    },
+    "Elevators_IID": {
+      "group": "stationary_iid",
+      "is_iid": true,
+      "n_steps": 24,
+      "metrics": {
+        "acc": 0.8926666666666667,
+        "f1": 0.8730217151269783,
+        "auc": 0.9457642075469312,
+        "nll": 0.2572507490691327,
+        "brier": 0.15573479434460613,
+        "ece": 0.01615718460420825
+      },
+      "max_duplicates": 0,
+      "mean_unique_rows": 1023.0,
+      "wall_s": 16.248192148000044
+    }
+  }
+}

@@ -1,0 +1,27 @@
+\begin{table}[t]
+\centering
+\caption{Strictly causal streaming regression (TabICLRegressor, NRMSE$\downarrow$ normalized by warmup target std; online weights updated via normalized MSE rather than log-loss). Calendar-stripped removes \emph{all} date/hour/weekday/holiday columns uniformly.}
+\label{tab:regression}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{0.90}
+\begin{tabular}{l cc cc cc}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Observed (3)}} & \multicolumn{2}{c}{\textbf{Cal.-Stripped (3)}} & \multicolumn{2}{c}{\textbf{House-IID (1)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Policy} & NRMSE & $R^2$ & NRMSE & $R^2$ & NRMSE & $R^2$ \\
+\midrule
+FullGrowing & 0.9163 & 0.403 & 1.3484 & 0.201 & 0.5369 & 0.688 \\
+FIFO-128 & 1.0593 & 0.258 & 1.4671 & -0.015 & 0.7279 & 0.427 \\
+FIFO-1024 & 0.9681 & 0.339 & 1.3853 & 0.132 & 0.6014 & 0.609 \\
+FIFO-2048 & 0.9515 & 0.376 & 1.3353 & 0.208 & 0.5667 & 0.653 \\
+ADWIN-DegOnly & 0.9879 & 0.313 & 1.4100 & 0.091 & 0.5369 & 0.688 \\
+Bounded3-FS (Norm.\ MSE) & 0.9528 & 0.364 & 1.3338 & 0.203 & 0.5844 & 0.631 \\
+MH6-Equal & 0.9540 & 0.352 & 1.3529 & 0.171 & 0.5938 & 0.619 \\
+\rowcolor{gray!10} MH6-Hedge (Norm.\ MSE) & 0.9331 & 0.383 & 1.3290 & 0.210 & 0.5595 & 0.661 \\
+\rowcolor{gray!10} MH6-FS (Norm.\ MSE) & 0.9352 & 0.380 & 1.3291 & 0.209 & 0.5641 & 0.656 \\
+LightGBM-Full & 0.9331 & 0.395 & 1.3878 & 0.153 & 0.6163 & 0.589 \\
+CatBoost-Full & 0.9290 & 0.412 & 1.3535 & 0.196 & 0.6190 & 0.586 \\
+\bottomrule
+\end{tabular}
+\end{table}

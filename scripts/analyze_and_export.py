@@ -1,0 +1,356 @@
+#!/usr/bin/env python3
+"""
+Single Source of Truth: Statistical Audit, Exact Sign-Permutation Wilcoxon + Holm-Bonferroni,
+and Full Friedman-Nemenyi Rank Analysis.
+
+Reads ONLY raw unrounded JSONs from `vldb_eab/results/` (or $VLDB_EAB_RESULTS_DIR) so
+transcription errors are impossible. Outputs:
+  - `results/audit_stats.json` (all exact means, exact two-sided Wilcoxon p-values with
+    tie-aware exact sign-permutation DP, Holm-corrected p-values across All-18, Non-Insects-12,
+    Insects-6, and Family-Equal-Weighted-13, plus 16-method, 27-method, and 34-method Friedman ranks).
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+from collections import defaultdict
+from pathlib import Path
+from typing import Dict, List, Optional
+
+import numpy as np
+from scipy.stats import friedmanchisquare, rankdata, studentized_range
+
+ROOT = Path(__file__).resolve().parents[1]
+RES = Path(os.environ.get("VLDB_EAB_RESULTS_DIR", str(ROOT / "results")))
+
+
+def load_json(p: Path):
+    if not p.exists():
+        return None
+    return json.loads(p.read_text())
+
+
+def _exact_wilcoxon_perm_pvalue(diffs: np.ndarray) -> float:
+    """
+    Exact two-sided Wilcoxon signed-rank p-value via integer DP over all 2^m sign assignments
+    on midranks (ranks scaled by 2 so half-integer tied ranks become exact integers).
+    """
+    nz = diffs[diffs != 0.0]
+    m = len(nz)
+    if m == 0:
+        return 1.0
+    if m > 30:
+        raise ValueError(f"Exact DP expects m <= 30; got m={m}")
+
+    ranks = rankdata(np.abs(nz), method="average")
+    ranks2 = [int(round(2.0 * r)) for r in ranks]
+    total_r2 = sum(ranks2)
+    w_plus2 = sum(r2 for r2, d in zip(ranks2, nz) if d > 0.0)
+    w_minus2 = total_r2 - w_plus2
+    obs_min2 = min(w_plus2, w_minus2)
+
+    # DP: dist[s] = number of sign subsets with positive-rank sum == s
+    dp: Dict[int, int] = {0: 1}
+    for r2 in ranks2:
+        nxt = defaultdict(int, dp)
+        for s, cnt in dp.items():
+            nxt[s + r2] += cnt
+        dp = nxt
+
+    tail_cnt = sum(cnt for s, cnt in dp.items() if s <= obs_min2)
+    p_two = min(1.0, (2.0 * tail_cnt) / float(1 << m))
+    return float(p_two)
+
+
+def wilcoxon_paired(
+    x: List[float],
+    y: List[float],
+    higher_better: bool = True,
+    n_test_list: Optional[List[int]] = None,
+) -> Dict:
+    """
+    Exact two-sided Wilcoxon signed-rank test + win/tie/loss + mean delta.
+    When `n_test_list` is provided (for integer-count metrics like accuracy), computes
+    exact integer correct-prediction count differences before ranking so floating-point
+    representation noise cannot break exact ties.
+    """
+    a = np.asarray(x, dtype=np.float64)
+    b = np.asarray(y, dtype=np.float64)
+    if len(a) != len(b) or len(a) == 0:
+        raise ValueError(f"Invalid paired input lengths: {len(a)} vs {len(b)}")
+    if not (np.all(np.isfinite(a)) and np.all(np.isfinite(b))):
+        raise ValueError("Non-finite values in wilcoxon_paired inputs")
+
+    if n_test_list is not None:
+        ns = np.asarray(n_test_list, dtype=np.float64)
+        ca = np.rint(a * ns)
+        cb = np.rint(b * ns)
+        if np.max(np.abs(ca - a * ns)) > 1e-4 or np.max(np.abs(cb - b * ns)) > 1e-4:
+            raise ValueError("n_test_list does not yield exact integer counts for accuracy values")
+        # Normalize back to exact rational differences (proportional to count delta if n_test varies)
+        # Rank on exact difference (a - b) computed from exact integers: ca/ns - cb/ns
+        exact_a = ca / ns
+        exact_b = cb / ns
+        diff_raw = (exact_a - exact_b) if higher_better else (exact_b - exact_a)
+        # Exact zero iff ca == cb
+        diff_clean = np.where(ca == cb, 0.0, diff_raw)
+    else:
+        diff_raw = (a - b) if higher_better else (b - a)
+        diff_clean = np.where(np.abs(diff_raw) < 1e-12, 0.0, diff_raw)
+
+    wins = int(np.sum(diff_clean > 0))
+    losses = int(np.sum(diff_clean < 0))
+    ties = int(np.sum(diff_clean == 0))
+    p_two = _exact_wilcoxon_perm_pvalue(diff_clean)
+
+    return {
+        "mean_a": float(np.mean(a)),
+        "mean_b": float(np.mean(b)),
+        "mean_delta": float(np.mean(a - b)),
+        "wins": wins,
+        "ties": ties,
+        "losses": losses,
+        "n": int(len(a)),
+        "p_two_sided": p_two,
+    }
+
+
+def holm_bonferroni(p_dict: Dict[str, float]) -> Dict[str, float]:
+    """Step-down Holm-Bonferroni adjusted p-values."""
+    items = sorted(p_dict.items(), key=lambda kv: kv[1])
+    m = len(items)
+    adj = {}
+    running_max = 0.0
+    for i, (k, p) in enumerate(items):
+        val = min(1.0, p * (m - i))
+        running_max = max(running_max, val)
+        adj[k] = float(running_max)
+    return adj
+
+
+def _nemenyi_q_alpha(K: int, alpha: float = 0.05) -> float:
+    """Exact Nemenyi critical value q_alpha / sqrt(2) for K methods using studentized range."""
+    if K < 2:
+        raise ValueError(f"Need K >= 2 for Friedman-Nemenyi, got {K}")
+    return float(studentized_range.ppf(1.0 - alpha, K, np.inf) / math.sqrt(2.0))
+
+
+def friedman_nemenyi(matrix: np.ndarray, names: List[str], higher_better: bool = True) -> Dict:
+    """
+    matrix: shape (N_datasets, K_methods).
+    Returns Friedman chi2, p-value, average ranks (1 = best), and exact Nemenyi CD (alpha=0.05).
+    """
+    N, K = matrix.shape
+    if not np.all(np.isfinite(matrix)):
+        raise ValueError("Non-finite values in Friedman matrix")
+    ranks = np.zeros_like(matrix, dtype=np.float64)
+    for i in range(N):
+        vals = -matrix[i] if higher_better else matrix[i]
+        ranks[i] = rankdata(vals, method="average")
+    avg_ranks = np.mean(ranks, axis=0)
+    stat, pval = friedmanchisquare(*[matrix[:, j] for j in range(K)])
+    q = _nemenyi_q_alpha(K, alpha=0.05)
+    cd = float(q * math.sqrt(K * (K + 1) / (6.0 * N)))
+    return {
+        "N": int(N),
+        "K": int(K),
+        "chi2": float(stat),
+        "p_value": float(pval),
+        "q_005": float(q),
+        "cd_005": cd,
+        "avg_ranks": {names[j]: float(avg_ranks[j]) for j in range(K)},
+    }
+
+
+def main():
+    expA = load_json(RES / "expA" / "expA_all_22_streams.json")
+    expB = load_json(RES / "expB" / "expB_aggregation_matrix.json")
+    expH1 = load_json(RES / "expH" / "expH_part1_cure_sf_and_faithful.json")
+    if expA is None or expB is None:
+        raise FileNotFoundError("Missing expA_all_22_streams.json or expB_aggregation_matrix.json")
+
+    # Merge Exp A + Exp B (+ Exp H1 Faithful CURE) per stream into unified dict
+    expB_by_name = {r["name"]: r for r in expB["streams"]}
+    fc_by_name = expH1["faithful_cure_22_streams"] if expH1 is not None else {}
+    unified = []
+    for row in expA:
+        name = row["name"]
+        m_all = dict(row["metrics"])
+        if name in expB_by_name:
+            for ak, av in expB_by_name[name]["aggregators"].items():
+                m_all[ak] = av["metrics"]
+        if name in fc_by_name:
+            m_all["CURE_Faithful"] = fc_by_name[name]["metrics"]
+        n_test = int(row["n_steps"]) * int(row.get("batch_size", 250))
+        unified.append({
+            "name": name,
+            "group": row["group"],
+            "family": row["family"],
+            "is_iid": row["is_iid"],
+            "n_steps": int(row["n_steps"]),
+            "n_test": n_test,
+            "n_features": int(row["n_features"]),
+            "n_classes": int(row["n_classes"]),
+            "metrics": m_all,
+            "diagnostics": row["diagnostics"],
+            "latency": row["latency"],
+            "avg_ctx_rows": row["avg_ctx_rows"],
+        })
+
+    non_ins = [r for r in unified if r["group"] == "non_insects_drifting"]
+    ins = [r for r in unified if r["group"] == "insects_taxonomy"]
+    all_dr = non_ins + ins
+    iid = [r for r in unified if r["group"] == "stationary_iid"]
+
+    primary_methods = [
+        "Frozen", "FullGrowing", "W128", "W256", "W512", "W1024", "W2048",
+        "MC_Bag", "ExpDecay_250", "ExpDecay_1000", "DualFIFO", "CURE_Faithful", "CURE_Dedup",
+        "ADWIN_Sym", "ADWIN_DegradeOnly", "Bank6_RollingVal_Select",
+        "Bounded3_Equal", "Bounded3_FS_Theory", "Bounded4_FS_Theory",
+        "Bank6_Equal", "Bank6_Hedge_eta1", "Bank6_FS_Theory_a004",
+        "Bank6_DiscHedge_g090", "Bank6_AdaFS_Heuristic", "Bank6_LogPool_FS",
+        "Bank7_Concept_FS_Theory", "Bank7_CovOnly_FS_Theory", "Bank7_Random_FS_Theory",
+        "River_ARF", "LGBM_Full", "LGBM_W1024", "MH_LGBM_FS",
+        "CatBoost_Full", "CatBoost_W1024", "MH_CatBoost_FS",
+    ]
+
+    # Exact 30 methods shown in Table 1 (includes Faithful Lee '26 CURE + LGBM_Full & CatBoost_Full)
+    table1_30_methods = [
+        "Frozen", "FullGrowing", "W128", "W512", "W1024", "W2048",
+        "MC_Bag", "ExpDecay_250", "DualFIFO", "CURE_Faithful", "CURE_Dedup",
+        "ADWIN_Sym", "ADWIN_DegradeOnly",
+        "Bank6_RollingVal_Select", "Bounded3_Equal", "Bounded3_FS_Theory", "Bounded4_FS_Theory",
+        "Bank6_Equal", "Bank6_Hedge_eta1", "Bank6_FS_Theory_a004", "Bank6_AdaFS_Heuristic",
+        "Bank7_Concept_FS_Theory", "Bank7_CovOnly_FS_Theory",
+        "River_ARF", "LGBM_Full", "LGBM_W1024", "MH_LGBM_FS",
+        "CatBoost_Full", "CatBoost_W1024", "MH_CatBoost_FS",
+    ]
+
+    def summarize(grp):
+        out = {}
+        for m in primary_methods:
+            if all(m in r["metrics"] for r in grp):
+                out[m] = {}
+                for k in ["acc", "f1", "auc", "nll", "brier", "ece"]:
+                    if all(k in r["metrics"][m] and np.isfinite(r["metrics"][m][k]) for r in grp):
+                        out[m][k] = float(np.mean([r["metrics"][m][k] for r in grp]))
+        return out
+
+    s_ni = summarize(non_ins)
+    s_in = summarize(ins)
+    s_all = summarize(all_dr)
+    s_iid = summarize(iid)
+    s_fam = {}
+    for m in s_ni:
+        s_fam[m] = {
+            k: float((len(non_ins) * s_ni[m][k] + s_in[m][k]) / (len(non_ins) + 1.0))
+            for k in s_ni[m]
+            if k in s_in[m]
+        }
+
+    # Build 13-family collapsed pseudo-records (12 non-Insects + 1 mean Insects family)
+    insects_collapsed = {
+        "name": "Insects_FamilyMean",
+        "n_test": None,
+        "metrics": {
+            m: {
+                k: float(np.mean([r["metrics"][m][k] for r in ins]))
+                for k in ["acc", "f1", "nll", "brier", "ece"]
+            }
+            for m in primary_methods
+        },
+    }
+    fam13 = non_ins + [insects_collapsed]
+
+    comp_baselines = [
+        "Frozen", "FullGrowing", "W128", "W256", "W512", "W1024", "W2048",
+        "MC_Bag", "ExpDecay_250", "DualFIFO", "CURE_Faithful", "CURE_Dedup", "ADWIN_Sym", "ADWIN_DegradeOnly",
+        "Bank6_RollingVal_Select", "Bank6_Equal", "Bank6_Hedge_eta1", "Bank6_AdaFS_Heuristic",
+        "River_ARF", "LGBM_Full", "MH_LGBM_FS", "CatBoost_Full", "MH_CatBoost_FS",
+    ]
+    tests = {}
+    for grp_tag, grp, use_int_acc in [
+        ("all18", all_dr, True),
+        ("non_insects12", non_ins, True),
+        ("insects6", ins, True),
+        ("family13", fam13, False),
+    ]:
+        tests[grp_tag] = {}
+        n_test_list = [r["n_test"] for r in grp] if use_int_acc else None
+        for ref_m in ["Bank6_FS_Theory_a004", "Bounded3_FS_Theory", "Bank6_Equal"]:
+            acc_tests, nll_tests = {}, {}
+            p_acc_raw, p_nll_raw = {}, {}
+            for bm in comp_baselines:
+                if bm == ref_m:
+                    continue
+                ta = wilcoxon_paired(
+                    [r["metrics"][ref_m]["acc"] for r in grp],
+                    [r["metrics"][bm]["acc"] for r in grp],
+                    higher_better=True,
+                    n_test_list=n_test_list,
+                )
+                tn = wilcoxon_paired(
+                    [r["metrics"][ref_m]["nll"] for r in grp],
+                    [r["metrics"][bm]["nll"] for r in grp],
+                    higher_better=False,
+                    n_test_list=None,
+                )
+                acc_tests[bm] = ta
+                nll_tests[bm] = tn
+                p_acc_raw[bm] = ta["p_two_sided"]
+                p_nll_raw[bm] = tn["p_two_sided"]
+            acc_holm = holm_bonferroni(p_acc_raw)
+            nll_holm = holm_bonferroni(p_nll_raw)
+            for bm in acc_tests:
+                acc_tests[bm]["p_holm"] = acc_holm[bm]
+                nll_tests[bm]["p_holm"] = nll_holm[bm]
+            tests[grp_tag][ref_m] = {"acc": acc_tests, "nll": nll_tests}
+
+    # Pre-specified 16 primary diverse policies (used in Figure 2b)
+    fn_methods_16 = [
+        "FullGrowing", "W128", "W512", "W1024", "W2048",
+        "MC_Bag", "ExpDecay_250", "DualFIFO", "CURE_Dedup", "ADWIN_DegradeOnly",
+        "Bank6_RollingVal_Select", "Bounded3_FS_Theory", "Bank6_Equal",
+        "Bank6_FS_Theory_a004", "MH_CatBoost_FS", "River_ARF",
+    ]
+
+    def run_fn(grp, methods, metric, higher_better):
+        mat = np.array([[r["metrics"][m][metric] for m in methods] for r in grp], dtype=np.float64)
+        return friedman_nemenyi(mat, methods, higher_better)
+
+    audit = {
+        "n_non_insects": len(non_ins),
+        "n_insects": len(ins),
+        "n_all_drifting": len(all_dr),
+        "n_iid": len(iid),
+        "summary_non_insects_12": s_ni,
+        "summary_insects_6": s_in,
+        "summary_all_drifting_18": s_all,
+        "summary_family_weighted_13": s_fam,
+        "summary_iid_4": s_iid,
+        "wilcoxon_holm": tests,
+        "friedman_all18_acc": run_fn(all_dr, fn_methods_16, "acc", True),
+        "friedman_all18_nll": run_fn(all_dr, fn_methods_16, "nll", False),
+        "friedman_non_insects12_acc": run_fn(non_ins, fn_methods_16, "acc", True),
+        "friedman_non_insects12_nll": run_fn(non_ins, fn_methods_16, "nll", False),
+        "friedman_all18_table30_acc": run_fn(all_dr, table1_30_methods, "acc", True),
+        "friedman_all18_table30_nll": run_fn(all_dr, table1_30_methods, "nll", False),
+        "friedman_all18_all35_acc": run_fn(all_dr, primary_methods, "acc", True),
+        "friedman_all18_all35_nll": run_fn(all_dr, primary_methods, "nll", False),
+    }
+    (RES / "audit_stats.json").write_text(json.dumps(audit, indent=2))
+    print("=== STATISTICAL AUDIT SAVED -> results/audit_stats.json ===", flush=True)
+
+    # Print crisp console verification
+    for grp_tag in ["all18", "family13", "non_insects12"]:
+        print(f"\n--- EXACT WILCOXON+HOLM ({grp_tag}: Bank6_FS_Theory_a004 vs key baselines) ---")
+        for bm in ["FullGrowing", "W256", "W1024", "W2048", "DualFIFO", "CURE_Faithful", "CURE_Dedup", "ExpDecay_250", "ADWIN_DegradeOnly", "LGBM_Full", "MH_LGBM_FS", "CatBoost_Full", "MH_CatBoost_FS", "River_ARF"]:
+            ta = tests[grp_tag]["Bank6_FS_Theory_a004"]["acc"][bm]
+            tn = tests[grp_tag]["Bank6_FS_Theory_a004"]["nll"][bm]
+            print(f"  vs {bm:18s} | Acc p={ta['p_two_sided']:.5f} (Holm={ta['p_holm']:.5f}, W/T/L={ta['wins']}/{ta['ties']}/{ta['losses']}) | NLL p={tn['p_two_sided']:.5f} (Holm={tn['p_holm']:.5f})")
+
+
+if __name__ == "__main__":
+    main()

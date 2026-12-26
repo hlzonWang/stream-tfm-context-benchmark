@@ -1,0 +1,41 @@
+\begin{table}[t]
+\centering
+\caption{Overview of the 26 real-world tabular streams in our benchmark (22 classification + 4 regression). \texttt{stride} subsamples uniformly across 0\%--100\% of each raw stream; \texttt{prefix} takes the leading $7{,}000$ rows; \texttt{shuffled\_iid} draws a fixed-seed I.I.D.\ permutation. Warmup $=1{,}000$, $B=250$ ($T=24$; Phoneme $T=17$). All 22 post-sampling classification streams have zero raw missing cells.}
+\label{tab:datasets}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{0.88}
+\begin{tabular}{l l r r r c}
+\toprule
+\textbf{Stream (Group)} & \textbf{Source} & \textbf{Raw $N$} & $D$ & $C$ & \textbf{Cap} \\
+\midrule
+Airlines (NI) & OpenML\_1169 & 539,383 & 7 & 2 & stride \\
+Bank\_Marketing (NI) & OpenML\_1461 & 45,211 & 16 & 2 & prefix \\
+ClickPred\_KDD12 (NI) & OpenML\_1220 & 39,948 & 9 & 2 & prefix \\
+Covertype (NI) & OpenML\_180 & 110,393 & 54 & 7 & stride \\
+EEG\_Eye\_State (NI) & OpenML\_1471 & 14,980 & 14 & 2 & stride \\
+Electricity (NI) & OpenML\_151 & 45,312 & 8 & 2 & prefix \\
+Elevators\_IID (IID) & OpenML\_846 & 16,599 & 18 & 2 & shuffled\_iid \\
+GasSensor\_Drift (NI) & OpenML\_1476 & 13,910 & 128 & 6 & stride \\
+GesturePhase (NI) & OpenML\_4538 & 9,873 & 32 & 5 & stride \\
+House16H\_IID (IID) & OpenML\_821 & 22,784 & 16 & 2 & shuffled\_iid \\
+Insects\_abrupt (Ins) & River\_Insects & 52,848 & 33 & 6 & stride \\
+Insects\_abrupt\_imb (Ins) & River\_Insects & 355,275 & 33 & 6 & stride \\
+Insects\_gradual (Ins) & River\_Insects & 24,150 & 33 & 6 & stride \\
+Insects\_incremental (Ins) & River\_Insects & 57,018 & 33 & 6 & stride \\
+Insects\_incremental\_abrupt (Ins) & River\_Insects & 79,986 & 33 & 6 & stride \\
+Insects\_incremental\_reoccurring (Ins) & River\_Insects & 79,986 & 33 & 6 & stride \\
+Magic\_IID (IID) & OpenML\_1120 & 19,020 & 10 & 2 & shuffled\_iid \\
+NOAA\_Weather (NI) & USP\_DriftRepo & 18,159 & 8 & 2 & stride \\
+Nomao (NI) & OpenML\_1486 & 34,465 & 118 & 2 & stride \\
+Phishing (NI) & OpenML\_4534 & 11,055 & 30 & 2 & prefix \\
+Phoneme\_IID (IID) & OpenML\_1489 & 5,404 & 5 & 2 & shuffled\_iid \\
+Rialto (NI) & USP\_DriftRepo & 82,250 & 27 & 10 & stride \\
+\midrule
+Bike\_Sharing (Reg) & OpenML\_42712 & 17,379 & 12 & cont. & stride \\
+Beijing\_PM25 (Reg) & OpenML\_42891 & 43,824 & 12 & cont. & stride \\
+Metro\_Traffic (Reg) & OpenML\_42998 & 48,204 & 8 & cont. & stride \\
+House16H\_Reg\_IID (IID) & OpenML\_574 & 22,784 & 16 & cont. & shuffled\_iid \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,1771 @@
+{
+  "isolated_subprocess_vram": [
+    {
+      "stream": "Covertype",
+      "policy": "CatBoost_W1024",
+      "start_alloc_mib": 0.0,
+      "peak_alloc_mib": 0.0,
+      "peak_reserved_mib": 0.0
+    },
+    {
+      "stream": "Covertype",
+      "policy": "LGBM_W1024",
+      "start_alloc_mib": 0.0,
+      "peak_alloc_mib": 0.0,
+      "peak_reserved_mib": 0.0
+    },
+    {
+      "stream": "Covertype",
+      "policy": "FIFO_1024",
+      "start_alloc_mib": 0.0,
+      "peak_alloc_mib": 514.8,
+      "peak_reserved_mib": 664.0
+    },
+    {
+      "stream": "Covertype",
+      "policy": "Bounded3_FS",
+      "start_alloc_mib": 0.0,
+      "peak_alloc_mib": 934.47,
+      "peak_reserved_mib": 1286.0
+    },
+    {
+      "stream": "Covertype",
+      "policy": "FullGrowing",
+      "start_alloc_mib": 0.0,
+      "peak_alloc_mib": 9580.95,
+      "peak_reserved_mib": 14554.0
+    },
+    {
+      "stream": "Insects_incremental_reoccurring",
+      "policy": "CatBoost_W1024",
+      "start_alloc_mib": 0.0,
+      "peak_alloc_mib": 0.0,
+      "peak_reserved_mib": 0.0
+    },
+    {
+      "stream": "Insects_incremental_reoccurring",
+      "policy": "LGBM_W1024",
+      "start_alloc_mib": 0.0,
+      "peak_alloc_mib": 0.0,
+      "peak_reserved_mib": 0.0
+    },
+    {
+      "stream": "Insects_incremental_reoccurring",
+      "policy": "FIFO_1024",
+      "start_alloc_mib": 0.0,
+      "peak_alloc_mib": 423.54,
+      "peak_reserved_mib": 560.0
+    },
+    {
+      "stream": "Insects_incremental_reoccurring",
+      "policy": "Bounded3_FS",
+      "start_alloc_mib": 0.0,
+      "peak_alloc_mib": 670.51,
+      "peak_reserved_mib": 902.0
+    },
+    {
+      "stream": "Insects_incremental_reoccurring",
+      "policy": "FullGrowing",
+      "start_alloc_mib": 0.0,
+      "peak_alloc_mib": 6260.72,
+      "peak_reserved_mib": 9510.0
+    }
+  ],
+  "insects26k_single_class_steps": {
+    "W128": [
+      28,
+      29,
+      30,
+      31,
+      66,
+      97,
+      98,
+      99,
+      100
+    ],
+    "W256": [
+      28,
+      29,
+      30,
+      31,
+      98,
+      99,
+      100
+    ],
+    "W512": [
+      29,
+      30,
+      31,
+      99,
+      100
+    ],
+    "W1024": [
+      31
+    ],
+    "W2048": [],
+    "Full": []
+  },
+  "insects26k_sparse_summary": {
+    "full_as_pred_100": 17,
+    "full_as_probe_100": 10,
+    "full_as_pred_tail10": 0,
+    "full_as_probe_tail10": 1,
+    "all_exec_fallback_steps": [
+      28,
+      30,
+      100
+    ]
+  },
+  "insects26k_sparse_trace": [
+    {
+      "step_1idx": 1,
+      "pred_ids": [
+        0,
+        1
+      ],
+      "probe_id": 2,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "1": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.4506
+    },
+    {
+      "step_1idx": 2,
+      "pred_ids": [
+        1,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "1": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3422
+    },
+    {
+      "step_1idx": 3,
+      "pred_ids": [
+        1,
+        2
+      ],
+      "probe_id": 3,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.2338
+    },
+    {
+      "step_1idx": 4,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.5014
+    },
+    {
+      "step_1idx": 5,
+      "pred_ids": [
+        2,
+        4
+      ],
+      "probe_id": 3,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "4": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.3956
+    },
+    {
+      "step_1idx": 6,
+      "pred_ids": [
+        2,
+        5
+      ],
+      "probe_id": null,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.679
+    },
+    {
+      "step_1idx": 7,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": 5,
+      "full_as_pred": 0,
+      "full_as_probe": 1,
+      "fallbacks": {
+        "2": 0,
+        "3": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.4284
+    },
+    {
+      "step_1idx": 8,
+      "pred_ids": [
+        4,
+        5
+      ],
+      "probe_id": null,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "4": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.9563
+    },
+    {
+      "step_1idx": 9,
+      "pred_ids": [
+        4,
+        5
+      ],
+      "probe_id": 0,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "4": 0,
+        "5": 0,
+        "0": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.6103
+    },
+    {
+      "step_1idx": 10,
+      "pred_ids": [
+        0,
+        5
+      ],
+      "probe_id": null,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.7287
+    },
+    {
+      "step_1idx": 11,
+      "pred_ids": [
+        0,
+        5
+      ],
+      "probe_id": 2,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "5": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.7472
+    },
+    {
+      "step_1idx": 12,
+      "pred_ids": [
+        0,
+        5
+      ],
+      "probe_id": null,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.8068
+    },
+    {
+      "step_1idx": 13,
+      "pred_ids": [
+        0,
+        5
+      ],
+      "probe_id": 3,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "5": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.599
+    },
+    {
+      "step_1idx": 14,
+      "pred_ids": [
+        0,
+        5
+      ],
+      "probe_id": null,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.9125
+    },
+    {
+      "step_1idx": 15,
+      "pred_ids": [
+        4,
+        5
+      ],
+      "probe_id": 3,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "4": 0,
+        "5": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 3.0253
+    },
+    {
+      "step_1idx": 16,
+      "pred_ids": [
+        4,
+        5
+      ],
+      "probe_id": null,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "4": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.3212
+    },
+    {
+      "step_1idx": 17,
+      "pred_ids": [
+        4,
+        5
+      ],
+      "probe_id": 0,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "4": 0,
+        "5": 0,
+        "0": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.956
+    },
+    {
+      "step_1idx": 18,
+      "pred_ids": [
+        0,
+        5
+      ],
+      "probe_id": null,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.0642
+    },
+    {
+      "step_1idx": 19,
+      "pred_ids": [
+        0,
+        5
+      ],
+      "probe_id": 2,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "5": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.8267
+    },
+    {
+      "step_1idx": 20,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3361
+    },
+    {
+      "step_1idx": 21,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 4,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "4": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.2819
+    },
+    {
+      "step_1idx": 22,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3345
+    },
+    {
+      "step_1idx": 23,
+      "pred_ids": [
+        0,
+        5
+      ],
+      "probe_id": 4,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "5": 0,
+        "4": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 3.2168
+    },
+    {
+      "step_1idx": 24,
+      "pred_ids": [
+        0,
+        4
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "4": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.5264
+    },
+    {
+      "step_1idx": 25,
+      "pred_ids": [
+        0,
+        4
+      ],
+      "probe_id": 1,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "4": 0,
+        "1": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.1861
+    },
+    {
+      "step_1idx": 26,
+      "pred_ids": [
+        0,
+        1
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "1": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.2435
+    },
+    {
+      "step_1idx": 27,
+      "pred_ids": [
+        0,
+        1
+      ],
+      "probe_id": 3,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "1": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.0132
+    },
+    {
+      "step_1idx": 28,
+      "pred_ids": [
+        0,
+        1
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 1,
+        "1": 1
+      },
+      "all_exec_fallback": 1,
+      "step_s": 0.0004
+    },
+    {
+      "step_1idx": 29,
+      "pred_ids": [
+        0,
+        1
+      ],
+      "probe_id": 4,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 1,
+        "1": 1,
+        "4": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 0.9185
+    },
+    {
+      "step_1idx": 30,
+      "pred_ids": [
+        0,
+        1
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 1,
+        "1": 1
+      },
+      "all_exec_fallback": 1,
+      "step_s": 0.0004
+    },
+    {
+      "step_1idx": 31,
+      "pred_ids": [
+        0,
+        1
+      ],
+      "probe_id": 5,
+      "full_as_pred": 0,
+      "full_as_probe": 1,
+      "fallbacks": {
+        "0": 1,
+        "1": 1,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.0444
+    },
+    {
+      "step_1idx": 32,
+      "pred_ids": [
+        0,
+        5
+      ],
+      "probe_id": null,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.7078
+    },
+    {
+      "step_1idx": 33,
+      "pred_ids": [
+        2,
+        5
+      ],
+      "probe_id": 0,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "5": 0,
+        "0": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 3.471
+    },
+    {
+      "step_1idx": 34,
+      "pred_ids": [
+        2,
+        5
+      ],
+      "probe_id": null,
+      "full_as_pred": 1,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.9738
+    },
+    {
+      "step_1idx": 35,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 3,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.0758
+    },
+    {
+      "step_1idx": 36,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3261
+    },
+    {
+      "step_1idx": 37,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 4,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "4": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.4511
+    },
+    {
+      "step_1idx": 38,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3293
+    },
+    {
+      "step_1idx": 39,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 5,
+      "full_as_pred": 0,
+      "full_as_probe": 1,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 3.7543
+    },
+    {
+      "step_1idx": 40,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3262
+    },
+    {
+      "step_1idx": 41,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 1,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "1": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.9528
+    },
+    {
+      "step_1idx": 42,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3244
+    },
+    {
+      "step_1idx": 43,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 3,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.0596
+    },
+    {
+      "step_1idx": 44,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3174
+    },
+    {
+      "step_1idx": 45,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": 4,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.3936
+    },
+    {
+      "step_1idx": 46,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.5007
+    },
+    {
+      "step_1idx": 47,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": 5,
+      "full_as_pred": 0,
+      "full_as_probe": 1,
+      "fallbacks": {
+        "2": 0,
+        "3": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 4.3168
+    },
+    {
+      "step_1idx": 48,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.492
+    },
+    {
+      "step_1idx": 49,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": 0,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0,
+        "0": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.0911
+    },
+    {
+      "step_1idx": 50,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.4792
+    },
+    {
+      "step_1idx": 51,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": 1,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0,
+        "1": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.1857
+    },
+    {
+      "step_1idx": 52,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.4818
+    },
+    {
+      "step_1idx": 53,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": 4,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.4197
+    },
+    {
+      "step_1idx": 54,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.4817
+    },
+    {
+      "step_1idx": 55,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": 5,
+      "full_as_pred": 0,
+      "full_as_probe": 1,
+      "fallbacks": {
+        "2": 0,
+        "3": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 4.7423
+    },
+    {
+      "step_1idx": 56,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.5148
+    },
+    {
+      "step_1idx": 57,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": 0,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0,
+        "0": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.0718
+    },
+    {
+      "step_1idx": 58,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.4634
+    },
+    {
+      "step_1idx": 59,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": 1,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0,
+        "1": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.1051
+    },
+    {
+      "step_1idx": 60,
+      "pred_ids": [
+        2,
+        3
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.6662
+    },
+    {
+      "step_1idx": 61,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 4,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "4": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.2429
+    },
+    {
+      "step_1idx": 62,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3573
+    },
+    {
+      "step_1idx": 63,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 5,
+      "full_as_pred": 0,
+      "full_as_probe": 1,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 4.9586
+    },
+    {
+      "step_1idx": 64,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3296
+    },
+    {
+      "step_1idx": 65,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 1,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "1": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.9468
+    },
+    {
+      "step_1idx": 66,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 1,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 0.7048
+    },
+    {
+      "step_1idx": 67,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 3,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.0647
+    },
+    {
+      "step_1idx": 68,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3399
+    },
+    {
+      "step_1idx": 69,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 4,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "4": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.2316
+    },
+    {
+      "step_1idx": 70,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3284
+    },
+    {
+      "step_1idx": 71,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 5,
+      "full_as_pred": 0,
+      "full_as_probe": 1,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 5.4389
+    },
+    {
+      "step_1idx": 72,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3501
+    },
+    {
+      "step_1idx": 73,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 1,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "1": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.0045
+    },
+    {
+      "step_1idx": 74,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3378
+    },
+    {
+      "step_1idx": 75,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 3,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.0658
+    },
+    {
+      "step_1idx": 76,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3212
+    },
+    {
+      "step_1idx": 77,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 4,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "4": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.2405
+    },
+    {
+      "step_1idx": 78,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3237
+    },
+    {
+      "step_1idx": 79,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 5,
+      "full_as_pred": 0,
+      "full_as_probe": 1,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 6.1305
+    },
+    {
+      "step_1idx": 80,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3773
+    },
+    {
+      "step_1idx": 81,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 1,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "1": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.9904
+    },
+    {
+      "step_1idx": 82,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3334
+    },
+    {
+      "step_1idx": 83,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 3,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.1135
+    },
+    {
+      "step_1idx": 84,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.365
+    },
+    {
+      "step_1idx": 85,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 4,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "4": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.2599
+    },
+    {
+      "step_1idx": 86,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.323
+    },
+    {
+      "step_1idx": 87,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 5,
+      "full_as_pred": 0,
+      "full_as_probe": 1,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 6.321
+    },
+    {
+      "step_1idx": 88,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3632
+    },
+    {
+      "step_1idx": 89,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 1,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "1": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.9748
+    },
+    {
+      "step_1idx": 90,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3187
+    },
+    {
+      "step_1idx": 91,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 3,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.0548
+    },
+    {
+      "step_1idx": 92,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3312
+    },
+    {
+      "step_1idx": 93,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 4,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "4": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 2.238
+    },
+    {
+      "step_1idx": 94,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3155
+    },
+    {
+      "step_1idx": 95,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 5,
+      "full_as_pred": 0,
+      "full_as_probe": 1,
+      "fallbacks": {
+        "0": 0,
+        "2": 0,
+        "5": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 6.8443
+    },
+    {
+      "step_1idx": 96,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 0,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.3413
+    },
+    {
+      "step_1idx": 97,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 1,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 1,
+        "2": 0,
+        "1": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 1.5441
+    },
+    {
+      "step_1idx": 98,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 1,
+        "2": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 0.7109
+    },
+    {
+      "step_1idx": 99,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": 3,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 1,
+        "2": 1,
+        "3": 0
+      },
+      "all_exec_fallback": 0,
+      "step_s": 0.7278
+    },
+    {
+      "step_1idx": 100,
+      "pred_ids": [
+        0,
+        2
+      ],
+      "probe_id": null,
+      "full_as_pred": 0,
+      "full_as_probe": 0,
+      "fallbacks": {
+        "0": 1,
+        "2": 1
+      },
+      "all_exec_fallback": 1,
+      "step_s": 0.0004
+    }
+  ]
+}

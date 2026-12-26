@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\caption{Strictly causal multi-backbone comparison across 10 streams (6 non-Insects + 2 Insects = 8 drifting; 2 I.I.D.). All three TFMs use identical warmup-only causal preprocessing; TabDPT context is capped at $4{,}096$ rows across all 10 streams.}
+\label{tab:backbones}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{0.90}
+\begin{tabular}{l cc cc cc}
+\toprule
+ & \multicolumn{2}{c}{\textbf{TabICLv2}} & \multicolumn{2}{c}{\textbf{TabICLv1.1}} & \multicolumn{2}{c}{\textbf{TabDPT (v1.3)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Policy} & Dr8 Acc & NLL & Dr8 Acc & NLL & Dr8 Acc & NLL \\
+\midrule
+FullGrowing & 0.7116 & 0.7701 & 0.7078 & 0.7644 & 0.7048 & 0.7708 \\
+FIFO-1024 & 0.7062 & 0.8425 & 0.6987 & 0.8670 & 0.6839 & 0.9007 \\
+DualFIFO & 0.7035 & 0.8709 & 0.6948 & 0.8827 & 0.6884 & 0.8538 \\
+CURE-style (Dedup) & 0.7111 & 0.7361 & 0.7106 & 0.7377 & 0.6980 & 0.7660 \\
+ADWIN-DegOnly & 0.7104 & 0.8648 & 0.7000 & 0.9365 & 0.6898 & 0.9500 \\
+Bounded3-FS & 0.7328 & 0.7023 & 0.7238 & 0.7104 & 0.7060 & 0.7405 \\
+MH6-Equal & 0.7307 & 0.6960 & 0.7236 & 0.7073 & 0.7020 & 0.7653 \\
+\rowcolor{gray!10} MH6-FS (Theory) & 0.7402 & 0.6672 & 0.7309 & 0.6757 & 0.7253 & 0.6974 \\
+MH7-CovOnly-FS & 0.7447 & 0.6485 & 0.7377 & 0.6537 & 0.7318 & 0.6727 \\
+\bottomrule
+\end{tabular}
+\end{table}

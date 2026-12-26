@@ -1,0 +1,29 @@
+\begin{table*}[t]
+\centering
+\caption{True standalone end-to-end 26K-row streaming evaluation (100 batches $=25{,}000$ test rows per stream; \textsc{Electricity-26K} is a contiguous prefix, while \textsc{Rialto}/$3.16\times$, \textsc{Covertype}/$4.25\times$, and \textsc{Insects-26K}/$3.08\times$ use reduced-stride sampling; CUDA-synchronized wall-clock latency and per-policy peak allocated GPU VRAM in GiB). \textsc{Bounded3-FS} cuts peak VRAM by $7.1\times$--$10.1\times$ vs.\ \textsc{FullGrowing}; \textsc{MH6-Sparse-M2} runs $1.56\times$--$3.20\times$ faster than \textsc{MH6-FS} end-to-end and $1.48\times$ faster than \textsc{FullGrowing} on \textsc{Insects-26K} (while retaining unbounded peak VRAM due to periodic \textsc{Full} probes). $^{*}$Subprocess-isolated profiling (Exp~G2) confirms $0.00$\,GiB GPU VRAM for CPU GBDTs.}
+\label{tab:long26k}
+\scriptsize
+\setlength{\tabcolsep}{3.3pt}
+\renewcommand{\arraystretch}{0.90}
+\begin{tabular}{l cc cc cc cc cccc}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Rialto-26K}} & \multicolumn{2}{c}{\textbf{Elec.-26K}} & \multicolumn{2}{c}{\textbf{Covertype-26K}} & \multicolumn{2}{c}{\textbf{Insects-26K}} & \multicolumn{4}{c}{\textbf{4-Stream Mean (True End-to-End)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-13}
+\textbf{Policy} & Acc & Tot(s) & Acc & Tot(s) & Acc & Tot(s) & Acc & Tot(s) & Acc$\uparrow$ & NLL$\downarrow$ & Tail10(s)$\downarrow$ & VRAM(GiB)$\downarrow$ \\
+\midrule
+FullGrowing & 0.8395 & 229.9 & 0.7966 & 163.6 & 0.8222 & 380.4 & 0.5742 & 308.5 & 0.7581 & 0.6493 & 4.86 & 5.46 \\
+FIFO-128 & 0.4738 & 55.8 & 0.7758 & 53.4 & 0.6286 & 62.8 & 0.7486 & 57.1 & 0.6567 & 1.0757 & 0.49 & 0.23 \\
+FIFO-1024 & 0.5887 & 64.7 & 0.7918 & 57.7 & 0.6891 & 86.6 & 0.7182 & 75.6 & 0.6969 & 0.9077 & 0.72 & 0.51 \\
+FIFO-2048 & 0.7349 & 75.2 & 0.7928 & 60.6 & 0.7277 & 107.8 & 0.6768 & 93.0 & 0.7331 & 0.7357 & 0.86 & 0.59 \\
+DualFIFO (1024) & 0.5917 & 64.9 & 0.7906 & 57.5 & 0.6744 & 86.8 & 0.7168 & 76.4 & 0.6934 & 0.8870 & 0.73 & 0.51 \\
+CURE-style (1024, Dedup) & 0.6897 & 66.0 & 0.7909 & 61.0 & 0.6846 & 91.3 & 0.7246 & 78.1 & 0.7224 & 0.7886 & 0.76 & 0.51 \\
+ADWIN-DegOnly & 0.5497 & 64.9 & 0.7960 & 57.6 & 0.8222 & 379.8 & 0.7356 & 86.2 & 0.7259 & 0.8340 & 2.22 & 2.88 \\
+\rowcolor{gray!10} Bounded3-FS ($O(1)$) & 0.7342 & 194.0 & 0.7980 & 170.9 & 0.7232 & 249.6 & 0.7472 & 218.7 & 0.7507 & 0.6799 & 1.95 & 0.59 \\
+\rowcolor{gray!10} MH6-Sparse-M2 (Real) & 0.8350 & 330.9 & 0.7962 & 167.4 & 0.8186 & 504.1 & 0.7407 & 207.8 & 0.7976 & 0.5591 & 4.09 & 5.37 \\
+MH6-Equal & 0.7146 & 549.8 & 0.7970 & 447.0 & 0.7317 & 785.0 & 0.7532 & 666.6 & 0.7491 & 0.6629 & 8.04 & 5.46 \\
+\rowcolor{gray!10} MH6-FS (Theory) & 0.8380 & 551.9 & 0.7984 & 446.6 & 0.8170 & 786.4 & 0.7529 & 665.0 & 0.8016 & 0.5354 & 8.04 & 5.46 \\
+LightGBM-W1024 (CPU) & 0.5173 & 142.9 & 0.7924 & 10.7 & 0.6623 & 91.5 & 0.6998 & 81.2 & 0.6680 & 1.5972 & 0.73 & 0.00$^{*}$ \\
+CatBoost-W1024 (CPU) & 0.5004 & 116.0 & 0.8019 & 12.0 & 0.6690 & 53.8 & 0.7007 & 107.1 & 0.6680 & 0.9572 & 0.65 & 0.00$^{*}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}

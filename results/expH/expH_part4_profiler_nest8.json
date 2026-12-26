@@ -1,0 +1,64 @@
+{
+  "profiler_n_estimators": [
+    {
+      "n_estimators": 4,
+      "W": 128,
+      "fit_wall_ms": 566.4881560000481,
+      "fit_cuda_kernel_ms": 32.317646000001,
+      "fit_host_cpu_frac": 0.9429508884560011,
+      "pred_wall_ms": 118.99993099996209,
+      "pred_cuda_kernel_ms": 64.70868800000007,
+      "fit_share_of_step": 0.8264011683693049
+    },
+    {
+      "n_estimators": 4,
+      "W": 1024,
+      "fit_wall_ms": 533.243457000026,
+      "fit_cuda_kernel_ms": 32.32809399999818,
+      "fit_host_cpu_frac": 0.9393746072724966,
+      "pred_wall_ms": 417.59622800003626,
+      "pred_cuda_kernel_ms": 114.15951999999945,
+      "fit_share_of_step": 0.5608132111145435
+    },
+    {
+      "n_estimators": 4,
+      "W": 8192,
+      "fit_wall_ms": 798.7595820000024,
+      "fit_cuda_kernel_ms": 32.44393999999913,
+      "fit_host_cpu_frac": 0.9593820960259867,
+      "pred_wall_ms": 792.5018459999933,
+      "pred_cuda_kernel_ms": 1359.1329680000015,
+      "fit_share_of_step": 0.5019662815581077
+    },
+    {
+      "n_estimators": 8,
+      "W": 128,
+      "fit_wall_ms": 479.1246689999866,
+      "fit_cuda_kernel_ms": 32.081438000000546,
+      "fit_host_cpu_frac": 0.9330415650127974,
+      "pred_wall_ms": 139.26946000003682,
+      "pred_cuda_kernel_ms": 136.99006200000022,
+      "fit_share_of_step": 0.7747885151735787
+    },
+    {
+      "n_estimators": 8,
+      "W": 1024,
+      "fit_wall_ms": 515.5989670000167,
+      "fit_cuda_kernel_ms": 32.07194399999978,
+      "fit_host_cpu_frac": 0.9377967256478256,
+      "pred_wall_ms": 257.03373299995746,
+      "pred_cuda_kernel_ms": 296.72915599999925,
+      "fit_share_of_step": 0.6673273950222841
+    },
+    {
+      "n_estimators": 8,
+      "W": 8192,
+      "fit_wall_ms": 710.8202850000112,
+      "fit_cuda_kernel_ms": 32.24493399999873,
+      "fit_host_cpu_frac": 0.954637009268808,
+      "pred_wall_ms": 1582.3805100000072,
+      "pred_cuda_kernel_ms": 2902.4571419999934,
+      "fit_share_of_step": 0.3099686196471973
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "ada_mean_eta_18": 3.9775551485109863,
+  "ada_frac_at_eta_max_18": 0.9440740740740742,
+  "regret_summary": {
+    "Bank6_Equal": {
+      "static_regret_18": -0.9753751203157685,
+      "static_regret_18_median": -0.23609796869124855,
+      "static_regret_18_neg_count": 11,
+      "dyn_regret_S2_18": 0.7849469032955582,
+      "static_regret_ni12": -0.41847285937377326,
+      "dyn_regret_S2_ni12": 0.8627054033026255
+    },
+    "Bank6_Hedge_eta1": {
+      "static_regret_18": -0.894767810200978,
+      "static_regret_18_median": -0.3498201339749074,
+      "static_regret_18_neg_count": 11,
+      "dyn_regret_S2_18": 0.8655542134103489,
+      "static_regret_ni12": -0.6685288518042943,
+      "dyn_regret_S2_ni12": 0.6126494108721047
+    },
+    "Bank6_FS_Theory_a004": {
+      "static_regret_18": -1.37977380770244,
+      "static_regret_18_median": -0.3504561364345671,
+      "static_regret_18_neg_count": 11,
+      "dyn_regret_S2_18": 0.3805482159088868,
+      "static_regret_ni12": -1.1856066689568714,
+      "dyn_regret_S2_ni12": 0.09557159371952738
+    },
+    "Bank6_FS_Theory_a010": {
+      "static_regret_18": -1.4633864176915092,
+      "static_regret_18_median": -0.3363435895400788,
+      "static_regret_18_neg_count": 11,
+      "dyn_regret_S2_18": 0.29693560591981766,
+      "static_regret_ni12": -1.2163519079686853,
+      "dyn_regret_S2_ni12": 0.06482635470771353
+    },
+    "Bank6_FS_Theory_a015": {
+      "static_regret_18": -1.4664737736233084,
+      "static_regret_18_median": -0.3238481751397537,
+      "static_regret_18_neg_count": 11,
+      "dyn_regret_S2_18": 0.2938482499880184,
+      "static_regret_ni12": -1.187844494563375,
+      "dyn_regret_S2_ni12": 0.0933337681130239
+    },
+    "Bank6_DiscHedge_g090": {
+      "static_regret_18": -1.1333111073820454,
+      "static_regret_18_median": -0.311214252180382,
+      "static_regret_18_neg_count": 11,
+      "dyn_regret_S2_18": 0.6270109162292816,
+      "static_regret_ni12": -0.8637066094414246,
+      "dyn_regret_S2_ni12": 0.4174716532349742
+    },
+    "Bank6_AdaFS_Heuristic": {
+      "static_regret_18": -1.2836889452740539,
+      "static_regret_18_median": -0.14970366542228408,
+      "static_regret_18_neg_count": 13,
+      "dyn_regret_S2_18": 0.4766330783372729,
+      "static_regret_ni12": -1.2121234047771052,
+      "dyn_regret_S2_ni12": 0.06905485789929361
+    },
+    "Bank6_RollingVal_Select": {
+      "static_regret_18": 0.7691409821644467,
+      "static_regret_18_median": 0.101729056786661,
+      "static_regret_18_neg_count": 4,
+      "dyn_regret_S2_18": 2.5294630057757734,
+      "static_regret_ni12": 0.10113137732815773,
+      "dyn_regret_S2_ni12": 1.3823096400045565
+    },
+    "Bounded3_FS_Theory": {
+      "static_regret_18": -1.4850306975598353,
+      "static_regret_18_median": -0.32627629560909455,
+      "static_regret_18_neg_count": 11,
+      "dyn_regret_S2_18": 0.07125693489193881,
+      "static_regret_ni12": -0.9768187041169667,
+      "dyn_regret_S2_ni12": 0.23139236610562533
+    }
+  },
+  "diversity_summary": {
+    "bank6_disagree": 0.19362962962962962,
+    "bank6_jensen_nll_gain": 0.27219660786039707,
+    "bounded3_disagree": 0.22371296296296295,
+    "bounded3_jensen_nll_gain": 0.30115601197129094,
+    "ni12_jensen_nll_gain": 0.2915785994095835,
+    "ins6_jensen_nll_gain": 0.2334326247620242
+  },
+  "avg_ctx_rows": {
+    "Bank6": 7727.833333333333,
+    "MC_Bag": 8812.5,
+    "Bounded3": 2573.8333333333335
+  }
+}
