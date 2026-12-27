@@ -90,8 +90,8 @@ def clean_features_df_causal(X_df: pd.DataFrame, fit_rows: int = 1000) -> Tuple[
 
     if cat_cols:
         for c in cat_cols:
-            # Handle missing values BEFORE converting to string so NaN never turns into literal 'nan'
-            s_col = df[c]
+            # Cast to object before filling so pandas Categorical columns never reject new categories
+            s_col = df[c].astype(object)
             df[c] = s_col.where(~s_col.isna(), "__MISSING__").astype(str)
         enc = OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1)
         enc.fit(df[cat_cols].iloc[:n_fit])
@@ -170,7 +170,7 @@ def load_usp_stream(
     c2i = {c: i for i, c in enumerate(classes)}
     y_all = y_ser.map(c2i).to_numpy(dtype=np.int64)
 
-    idx = _chronological_cap_idx(n_raw, max_n=max_n, mode=cap_mode)
+    idx = _chronological_cap_idx(len(y_all), max_n=max_n, mode=cap_mode)
     X_sub = X_df.iloc[idx].reset_index(drop=True)
     y = y_all[idx]
 

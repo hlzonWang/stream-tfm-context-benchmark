@@ -26,14 +26,15 @@ vldb_eab/
 │   │                                 #        multi-horizon DiffKV-R4, unstrided stride=1 26K, n_estimators=8 profiler
 │   ├── expI_vldb_systems_hardening.py# Exp I: Host specs + cProfile/torch.profiler fit() root cause, 3x3 DiffKV grid,
 │   │                                 #        River-SRP (22 streams), native-cat CatBoost (150/500), model-free drift, 300-batch 76K stress test
-│   ├── expJ_vldb_final_hardening.py  # Exp J: Exact Lee Eq. (8) CURE-Original + capacity-matched DualFIFO (256+768) + 10-threshold sweep,
-│   │                                 #        frozen DiffKV (1024, R=4) 6-stream held-out validation, bitwise weight-reuse fit() + residual DiffKV
+│   ├── expJ_vldb_final_hardening.py  # Exp J: Batch-prequential Lee Eq. (8) CURE + capacity-matched DualFIFO (256+768) + 10-threshold sweep,
+│   │                                 #        frozen DiffKV (1024, R=4) 6-stream held-out validation, weight-reuse fit() + residual DiffKV
+│   ├── expK_true_all_eager_verify.py # Exp K: True all-eager (0 cached experts) reference across all 8 I2/J2/J3 streams + changing-context/KV-refresh equivalence audit
 │   ├── analyze_and_export.py         # Exact sign-permutation Wilcoxon + 26-way Holm (All-18, 13-Fam, NI-12) & Friedman (16 & 34)
 │   └── generate_figures_and_tables.py# Auto-generates all 6 figures & 6 LaTeX tables directly from raw JSONs
 ├── docs/
 │   ├── corrected_theory.md           # Complete proofs & numerical verification notes
 │   └── colab_env_versions.txt        # Exact `pip freeze` from our NVIDIA L4 execution environment
-├── results/                          # Full unrounded JSON logs for Exp A–J + audit_stats.json
+├── results/                          # Full unrounded JSON logs for Exp A–K + audit_stats.json
 └── paper/                            # Official PVLDB Vol. 20 LaTeX template + compiled main.pdf
 ```
 
@@ -52,6 +53,9 @@ cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex ma
 
 ### 2. Re-Run Full GPU Experiments from Scratch (NVIDIA L4 / 24 GiB GPU)
 ```bash
+# Write fresh outputs to a clean directory (keeping shipped results/ untouched):
+export VLDB_EAB_RESULTS_DIR=/tmp/vldb_eab_fresh_run
+
 # Exp A+B: 22 real classification streams + 30-aggregator replay
 # (Also writes compressed per-stream *_experts.npz tensors for standalone expB_aggregation_matrix.py replay)
 python scripts/expA_unified_benchmark.py
@@ -91,15 +95,20 @@ python scripts/expH_ccfa_rebuttal_suite.py --part all
 #        River-SRP (22 streams), native-categorical CatBoost (150 & 500 trees), model-free drift, 300-batch 76K stress test
 python scripts/expI_vldb_systems_hardening.py --part all
 
-# Exp J: Exact Lee Eq. (8) CURE-Original + capacity-matched DualFIFO (256+768) + 10-threshold sweep,
-#        frozen DiffKV (1024, R=4) 6-stream held-out validation, bitwise weight-reuse fit() + residual DiffKV speedup
+# Exp J: Batch-prequential Lee Eq. (8) CURE + capacity-matched DualFIFO (256+768) + 10-threshold sweep,
+#        frozen DiffKV (1024, R=4) 6-stream held-out validation, weight-reuse fit() + residual DiffKV speedup
 python scripts/expJ_vldb_final_hardening.py --part all
+
+# Exp K: True all-eager (0 cached experts) reference across all 8 I2/J2/J3 streams + changing-context/KV-refresh equivalence audit
+python scripts/expK_true_all_eager_verify.py
 ```
 
 *(Note: Large binary `*_experts.npz` caches are excluded from the lightweight repository tarball to keep artifact download size small, and are regenerated locally whenever `expA_unified_benchmark.py` runs.)*
 
-## Provenance & Checkpoints
+## Provenance & Environment Switching
 - **TabICLv2**: `tabicl-classifier-v2-20260212.ckpt` (`n_estimators=4`)
+  - *Exp A–G environment*: initial Colab L4 freeze in [`docs/colab_env_versions.txt`](docs/colab_env_versions.txt) (`tabicl==2.2.1` recorded on 2 Exp A logs; `unknown` in earlier Exp A–G and TabDPT JSONs). Historical `col_embed_ms`/`row_interact_ms`/`icl_pred_ms` in `expC_part1_micro.json` are uninstrumented (aggregate `fit`/`predict` and Exp I1 `torch.profiler`/`cProfile` are used instead).
+  - *Exp H–K environment*: pinned `pip install tabicl==2.0.3` for `kv_cache`, profiler, weight-reuse, and Exp K true all-eager (`0 cached experts`) verification. Historical `eager_R1` fields in `expI`/`expJ` JSONs retained `FullGrowing` cached at `R=1` and are superseded by `results/expK/expK_true_all_eager_and_equiv.json` in Figure 4(c) and the manuscript.
 - **TabICLv1.1**: `tabicl-classifier-v1.1-20250506.ckpt` (`n_estimators=4`)
-- **TabDPT**: `tabdpt1_3.safetensors` (`context_size=min(N, 4096)`)
-- **Hardware & Environment**: Intel Xeon @ 2.20 GHz (12 vCPUs, 52.96 GiB RAM), NVIDIA L4 (24 GiB VRAM, driver 580.82.07, CUDA 13.0, PyTorch 2.14.1+cu130); exact package versions recorded in [`docs/colab_env_versions.txt`](docs/colab_env_versions.txt).
+- **TabDPT**: `tabdpt1_3.safetensors` (`context_size=min(N, 4096)`; package version unlogged in Exp D JSON)
+- **Hardware**: Intel Xeon @ 2.20 GHz (12 vCPUs, 52.96 GiB RAM), NVIDIA L4 (24 GiB VRAM, driver 580.82.07, CUDA 13.0, PyTorch 2.14.1+cu130).

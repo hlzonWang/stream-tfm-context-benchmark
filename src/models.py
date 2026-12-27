@@ -15,11 +15,8 @@ import time
 import warnings
 from typing import Any, Dict, Optional, Tuple
 
-import lightgbm as lgb
 import numpy as np
 import torch
-from catboost import CatBoostClassifier, CatBoostRegressor
-from river.forest import ARFClassifier
 
 warnings.filterwarnings("ignore")
 
@@ -96,6 +93,65 @@ def build_tfm_regressor(n_estimators: int = 4, device: str = "cuda"):
     return reg, prov
 
 
+def single_class_fallback_probs(
+    n_eval: int,
+    n_classes: int,
+    class_id: int,
+    eps: float = 1e-5,
+) -> np.ndarray:
+    """
+    Shared deterministic single-class fallback probability matrix using a uniform
+    smoothing epsilon (`eps=1e-5`) across all TFM/GBDT and cached/eager branches.
+    """
+    if n_eval < 0:
+        raise ValueError(f"Invalid n_eval={n_eval}")
+    if n_classes < 2:
+        raise ValueError(f"Invalid n_classes={n_classes}; expected >= 2")
+    cid = int(class_id)
+    if cid < 0 or cid >= n_classes:
+        raise ValueError(f"Fallback class_id={cid} out of range [0, {n_classes})")
+    if not (0.0 < eps < 1.0 / n_classes):
+        raise ValueError(f"Invalid smoothing eps={eps} for n_classes={n_classes}")
+    out = np.full((n_eval, n_classes), eps, dtype=np.float64)
+    out[:, cid] = 1.0 - eps * (n_classes - 1)
+    return out
+
+
+def align_and_smooth_probs(
+    raw: np.ndarray,
+    classes_: Any,
+    n_classes: int,
+    eps: float = 1e-5,
+) -> np.ndarray:
+    """
+    Strictly validate and align estimator probabilities onto [0, n_classes) with
+    uniform smoothing (`eps=1e-5`). Rejects non-finite probabilities, mismatched
+    shapes, and negative/out-of-range/duplicate class IDs.
+    """
+    arr = np.asarray(raw, dtype=np.float64)
+    if arr.ndim != 2:
+        raise ValueError(f"Expected 2D probability array, got shape={arr.shape}")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError("Non-finite values in raw predicted probabilities")
+    cls = np.asarray(list(classes_), dtype=np.int64)
+    if cls.ndim != 1 or len(cls) != arr.shape[1]:
+        raise ValueError(f"classes_ length {len(cls)} does not match raw shape {arr.shape}")
+    if np.any(cls < 0) or np.any(cls >= n_classes):
+        raise ValueError(f"Out-of-range class IDs in classes_={cls.tolist()} for n_classes={n_classes}")
+    if len(np.unique(cls)) != len(cls):
+        raise ValueError(f"Duplicate class IDs in classes_={cls.tolist()}")
+
+    out = np.full((arr.shape[0], n_classes), eps, dtype=np.float64)
+    for col_i, c in enumerate(cls):
+        out[:, int(c)] = arr[:, col_i]
+    out /= (out.sum(axis=1, keepdims=True) + 1e-12)
+    out = np.clip(out, eps, 1.0 - eps)
+    out /= (out.sum(axis=1, keepdims=True) + 1e-12)
+    if not np.all(np.isfinite(out)):
+        raise ValueError("Non-finite values after probability normalization")
+    return out
+
+
 def timed_tfm_predict_proba(
     tfm_instance: Any,
     X_ctx: np.ndarray,
@@ -114,8 +170,7 @@ def timed_tfm_predict_proba(
         raise ValueError("Empty context passed to timed_tfm_predict_proba.")
     present = np.unique(y_ctx)
     if len(present) < 2:
-        out = np.full((len(X_eval), n_classes), 1e-4, dtype=np.float64)
-        out[:, int(present[0])] = 1.0 - 1e-4 * (n_classes - 1)
+        out = single_class_fallback_probs(len(X_eval), n_classes, int(present[0]), eps=1e-5)
         return out, {
             "fit_s": 0.0,
             "predict_s": 0.0,
@@ -142,14 +197,8 @@ def timed_tfm_predict_proba(
         _cuda_sync()
     t2 = time.perf_counter()
 
-    out = np.full((len(X_eval), n_classes), 1e-5, dtype=np.float64)
     classes_ = getattr(tfm_instance, "classes_", present)
-    for col_i, c in enumerate(classes_):
-        if col_i < raw.shape[1] and int(c) < n_classes:
-            out[:, int(c)] = raw[:, col_i]
-    out /= (out.sum(axis=1, keepdims=True) + 1e-12)
-    out = np.clip(out, 1e-5, 1.0 - 1e-5)
-    out /= (out.sum(axis=1, keepdims=True) + 1e-12)
+    out = align_and_smooth_probs(raw, classes_, n_classes, eps=1e-5)
 
     return out, {
         "fit_s": float(t1 - t0),
@@ -198,9 +247,9 @@ def timed_lgbm_predict_proba(
 ) -> Tuple[np.ndarray, Dict[str, float]]:
     present = np.unique(y_ctx)
     if len(present) < 2:
-        out = np.full((len(X_eval), n_classes), 1e-4, dtype=np.float64)
-        out[:, int(present[0])] = 1.0 - 1e-4 * (n_classes - 1)
+        out = single_class_fallback_probs(len(X_eval), n_classes, int(present[0]), eps=1e-5)
         return out, {"fit_s": 0.0, "predict_s": 0.0, "total_s": 0.0, "ctx_rows": int(len(y_ctx))}
+    import lightgbm as lgb
     t0 = time.perf_counter()
     clf = lgb.LGBMClassifier(
         n_estimators=150, learning_rate=0.06, num_leaves=31,
@@ -210,12 +259,7 @@ def timed_lgbm_predict_proba(
     t1 = time.perf_counter()
     raw = clf.predict_proba(X_eval)
     t2 = time.perf_counter()
-    out = np.full((len(X_eval), n_classes), 1e-5, dtype=np.float64)
-    for col_i, c in enumerate(clf.classes_):
-        out[:, int(c)] = raw[:, col_i]
-    out /= (out.sum(axis=1, keepdims=True) + 1e-12)
-    out = np.clip(out, 1e-5, 1.0 - 1e-5)
-    out /= (out.sum(axis=1, keepdims=True) + 1e-12)
+    out = align_and_smooth_probs(raw, clf.classes_, n_classes, eps=1e-5)
     return out, {"fit_s": float(t1 - t0), "predict_s": float(t2 - t1), "total_s": float(t2 - t0), "ctx_rows": int(len(y_ctx))}
 
 
@@ -228,9 +272,9 @@ def timed_catboost_predict_proba(
 ) -> Tuple[np.ndarray, Dict[str, float]]:
     present = np.unique(y_ctx)
     if len(present) < 2:
-        out = np.full((len(X_eval), n_classes), 1e-4, dtype=np.float64)
-        out[:, int(present[0])] = 1.0 - 1e-4 * (n_classes - 1)
+        out = single_class_fallback_probs(len(X_eval), n_classes, int(present[0]), eps=1e-5)
         return out, {"fit_s": 0.0, "predict_s": 0.0, "total_s": 0.0, "ctx_rows": int(len(y_ctx))}
+    from catboost import CatBoostClassifier
     t0 = time.perf_counter()
     clf = CatBoostClassifier(
         iterations=150, learning_rate=0.08, depth=6,
@@ -240,16 +284,12 @@ def timed_catboost_predict_proba(
     t1 = time.perf_counter()
     raw = clf.predict_proba(X_eval)
     t2 = time.perf_counter()
-    out = np.full((len(X_eval), n_classes), 1e-5, dtype=np.float64)
-    for col_i, c in enumerate(clf.classes_):
-        out[:, int(c)] = raw[:, col_i]
-    out /= (out.sum(axis=1, keepdims=True) + 1e-12)
-    out = np.clip(out, 1e-5, 1.0 - 1e-5)
-    out /= (out.sum(axis=1, keepdims=True) + 1e-12)
+    out = align_and_smooth_probs(raw, clf.classes_, n_classes, eps=1e-5)
     return out, {"fit_s": float(t1 - t0), "predict_s": float(t2 - t1), "total_s": float(t2 - t0), "ctx_rows": int(len(y_ctx))}
 
 
 def timed_lgbm_predict_reg(X_ctx: np.ndarray, y_ctx: np.ndarray, X_eval: np.ndarray, seed: int = 42) -> Tuple[np.ndarray, Dict[str, float]]:
+    import lightgbm as lgb
     t0 = time.perf_counter()
     reg = lgb.LGBMRegressor(n_estimators=150, learning_rate=0.06, num_leaves=31, random_state=seed, verbose=-1, n_jobs=-1)
     reg.fit(X_ctx, y_ctx)
@@ -260,6 +300,7 @@ def timed_lgbm_predict_reg(X_ctx: np.ndarray, y_ctx: np.ndarray, X_eval: np.ndar
 
 
 def timed_catboost_predict_reg(X_ctx: np.ndarray, y_ctx: np.ndarray, X_eval: np.ndarray, seed: int = 42) -> Tuple[np.ndarray, Dict[str, float]]:
+    from catboost import CatBoostRegressor
     t0 = time.perf_counter()
     reg = CatBoostRegressor(iterations=150, learning_rate=0.08, depth=6, random_seed=seed, verbose=0, allow_writing_files=False, thread_count=-1)
     reg.fit(X_ctx, y_ctx)
@@ -273,6 +314,7 @@ class RiverARFBaseline:
     """Official River Adaptive Random Forest with exact causal batch evaluation + timing."""
 
     def __init__(self, n_classes: int, n_models: int = 10, seed: int = 42):
+        from river.forest import ARFClassifier
         self.n_classes = int(n_classes)
         self.arf = ARFClassifier(n_models=n_models, seed=seed)
 

@@ -101,28 +101,32 @@ def run_part_micro() -> Dict:
     torch.cuda.synchronize()
 
     stage_times = {"col_embedder": [], "row_interactor": [], "icl_predictor": []}
-    # Wrap actual _inference_forward / forward methods so hooks fire even if called directly
-    model = clf.model_
-    orig_fns = {}
-    for key in ["col_embedder", "row_interactor", "icl_predictor"]:
-        sub = getattr(model, key, None)
-        if sub is None:
-            continue
-        target_name = "_inference_forward" if hasattr(sub, "_inference_forward") else "forward"
-        orig_fn = getattr(sub, target_name)
-        orig_fns[(sub, target_name)] = orig_fn
 
-        def make_wrapper(k, fn):
-            def wrapped(*args, **kwargs):
-                torch.cuda.synchronize()
-                t_a = time.perf_counter()
-                out = fn(*args, **kwargs)
-                torch.cuda.synchronize()
-                stage_times[k].append(time.perf_counter() - t_a)
-                return out
-            return wrapped
+    def _attach_stage_hooks(model_obj):
+        # Re-attach hooks whenever stateless fit() instantiates a fresh clf.model_
+        if getattr(model_obj, "_vldb_hooks_attached", False):
+            return
+        for key in ["col_embedder", "row_interactor", "icl_predictor"]:
+            sub = getattr(model_obj, key, None)
+            if sub is None:
+                continue
+            target_name = "_inference_forward" if hasattr(sub, "_inference_forward") else "forward"
+            orig_fn = getattr(sub, target_name)
 
-        setattr(sub, target_name, make_wrapper(key, orig_fn))
+            def make_wrapper(k, fn):
+                def wrapped(*args, **kwargs):
+                    torch.cuda.synchronize()
+                    t_a = time.perf_counter()
+                    out = fn(*args, **kwargs)
+                    torch.cuda.synchronize()
+                    stage_times[k].append(time.perf_counter() - t_a)
+                    return out
+                return wrapped
+
+            setattr(sub, target_name, make_wrapper(key, orig_fn))
+        model_obj._vldb_hooks_attached = True
+
+    _attach_stage_hooks(clf.model_)
 
     scaling_rows = []
     for W in [128, 256, 512, 1024, 2048, 4096, 8192, 16384]:
@@ -139,11 +143,18 @@ def run_part_micro() -> Dict:
             clf.fit(X_syn[:W], y_syn[:W])
             torch.cuda.synchronize()
             t1 = time.perf_counter()
+            _attach_stage_hooks(clf.model_)
             _ = clf.predict_proba(X_q)
             torch.cuda.synchronize()
             t2 = time.perf_counter()
             fit_ms_l.append((t1 - t0) * 1000.0)
             pred_ms_l.append((t2 - t1) * 1000.0)
+            for k in ["col_embedder", "row_interactor", "icl_predictor"]:
+                if len(stage_times[k]) == 0:
+                    raise RuntimeError(
+                        f"Stage profiler hook did not fire for '{k}' at W={W}; "
+                        "refusing to record silent 0.0 ms stage timing."
+                    )
             col_ms_l.append(sum(stage_times["col_embedder"]) * 1000.0)
             row_ms_l.append(sum(stage_times["row_interactor"]) * 1000.0)
             icl_ms_l.append(sum(stage_times["icl_predictor"]) * 1000.0)
@@ -169,8 +180,7 @@ def run_part_micro() -> Dict:
             flush=True,
         )
 
-    for (sub, tname), orig_fn in orig_fns.items():
-        setattr(sub, tname, orig_fn)
+    # (Stage hooks were attached to ephemeral clf.model_ instances replaced by stateless fit())
 
     # 1B. Native TabICLv2 kv_cache=True vs kv_cache=False Microbenchmark
     print("\n--- 1B. Native TabICLv2 kv_cache=True vs False ---", flush=True)

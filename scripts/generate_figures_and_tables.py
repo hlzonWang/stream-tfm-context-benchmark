@@ -365,6 +365,7 @@ def make_fig4():
     micro = load("expC/expC_part1_micro.json")
     g1 = load("expG/expG_part1_kv_2x4_and_profiler.json")
     j3 = load("expJ/expJ_part3_weight_reuse_systems.json")
+    ek = load("expK/expK_true_all_eager_and_equiv.json")
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(9.6, 2.75), gridspec_kw={"width_ratios": [1.02, 1.05, 1.15], "wspace": 0.42})
 
     sc = micro["scaling_stages"]
@@ -424,35 +425,35 @@ def make_fig4():
     ax2.set_title("(b) Single-Window 2$\\times$4 KV", fontsize=8.4)
     ax2.legend(loc="lower center", ncol=2, fontsize=5.3, frameon=True, framealpha=0.95, columnspacing=0.45)
 
-    # Panel (c): Exp J3 Weight Reuse + Residual DiffKV (3 streams, 4-way)
+    # Panel (c): Exp J3 + Exp K True All-Eager (0 cached) Weight Reuse + Residual DiffKV
     sts = [("Rialto", "Rialto"), ("EEG_Eye_State", "EEG-Eye"), ("Insects_gradual", "Ins-Grad")]
     x3 = np.arange(len(sts))
     bw = 0.20
-    cfgs = [
-        ("stateless_eager", "Stateless Eager", C_GRAY),
-        ("weight_reuse_eager", "Weight-Reuse (WR)", C_CYAN),
-        ("weight_reuse_diffkv_1024_R4", "WR + DiffKV (1K,4)", C_GREEN),
-        ("weight_reuse_unif_R4", "WR + Unif KV", C_RED),
+    bar_specs = [
+        ("Stateless (0-cache)", C_GRAY, [ek["stateless_true_all_eager"][sk]["latency"]["throughput_rows_per_s"] for sk, _ in sts]),
+        ("Weight-Reuse (0-cache)", C_CYAN, [ek["weight_reuse_true_all_eager"][sk]["latency"]["throughput_rows_per_s"] for sk, _ in sts]),
+        ("WR + DiffKV (1K,4)", C_GREEN, [j3["streams"][sk]["weight_reuse_diffkv_1024_R4"]["latency"]["throughput_rows_per_s"] for sk, _ in sts]),
+        ("WR + Unif KV", C_RED, [j3["streams"][sk]["weight_reuse_unif_R4"]["latency"]["throughput_rows_per_s"] for sk, _ in sts]),
     ]
-    for ci, (ck, clbl, col) in enumerate(cfgs):
-        vals = [j3["streams"][sk][ck]["latency"]["throughput_rows_per_s"] for sk, _ in sts]
-        bars = ax3.bar(x3 + (ci - 1.5) * bw, vals, width=bw, color=col, alpha=0.90, label=clbl)
-        if ck == "weight_reuse_diffkv_1024_R4":
+    wr_base_thr = bar_specs[1][2]
+    for ci, (clbl, col, vals) in enumerate(bar_specs):
+        ax3.bar(x3 + (ci - 1.5) * bw, vals, width=bw, color=col, alpha=0.90, label=clbl)
+        if clbl == "WR + DiffKV (1K,4)":
             for bi, (sk, _) in enumerate(sts):
-                sp_res = vals[bi] / j3["streams"][sk]["weight_reuse_eager"]["latency"]["throughput_rows_per_s"]
+                sp_res = vals[bi] / wr_base_thr[bi]
                 ax3.text(x3[bi] + (ci - 1.5) * bw, vals[bi] + 10, f"{sp_res:.2f}x", ha="center", va="bottom", fontsize=5.5, color=C_DARK, fontweight="bold")
-        if ck == "weight_reuse_unif_R4":
+        if clbl == "WR + Unif KV":
             for bi, (sk, _) in enumerate(sts):
-                da = 100.0 * (j3["streams"][sk][ck]["metrics"]["acc"] - j3["streams"][sk]["weight_reuse_eager"]["metrics"]["acc"])
+                da = 100.0 * (j3["streams"][sk]["weight_reuse_unif_R4"]["metrics"]["acc"] - ek["weight_reuse_true_all_eager"][sk]["metrics"]["acc"])
                 if da < -5.0:
                     ax3.text(x3[bi] + (ci - 1.5) * bw, vals[bi] + 10, f"{da:.0f}pp", ha="center", va="bottom", fontsize=5.3, color=C_RED, fontweight="bold")
     ax3.set_xticks(x3)
     ax3.set_xticklabels([lbl for _, lbl in sts], fontsize=7.0)
-    ax3.set_xlabel("MH6-FS Stream (Exp J3)", fontsize=7.8)
+    ax3.set_xlabel("MH6-FS Stream (Exp J3+K)", fontsize=7.8)
     ax3.set_ylabel("Throughput (rows / sec)", fontsize=7.8)
     ax3.set_ylim(0, 680)
     ax3.set_title("(c) Weight Reuse + Residual DiffKV", fontsize=8.4)
-    ax3.legend(loc="upper center", ncol=2, fontsize=4.8, frameon=True, framealpha=0.95, columnspacing=0.45, handlelength=1.1)
+    ax3.legend(loc="upper center", ncol=2, fontsize=4.6, frameon=True, framealpha=0.95, columnspacing=0.40, handlelength=1.0)
 
     save_fig(fig, "fig4_systems_anatomy_and_kvcache")
 
@@ -679,7 +680,7 @@ def export_all_tables(extra: Dict):
     lines = [
         "\\begin{table*}[t]",
         "\\centering",
-        "\\caption{Unified 22-stream classification benchmark (34 policies shown, including \\textsc{FIFO-256}, capacity-matched \\textsc{DualFIFO (256+768)}, Lee et al.\\ Eq.~(8) \\textsc{CURE-Orig ($\\tau{=}0.3$)}, \\textsc{CURE-Quantile}, \\textsc{River SRP}, and \\textsc{LightGBM/CatBoost-Full}; pre-execution \\textsc{MH6-Sparse-M2} is evaluated at 26K in Table~\\ref{tab:long26k}; TabICLv2, warmup $=1{,}000$, $B=250$, 24 batches; Phoneme $=17$). Stratified into 12 non-Insects domains, 6 Insects streams, all 18 ordered streams, 13-family equal-weighted mean, and 4 I.I.D.\\ controls. Markers on All-18 show two-sided sign-permutation Wilcoxon tests of \\textsc{MH6-FS (Theory)} vs.\\ each baseline after 26-way Holm--Bonferroni correction ($^{*}p_{\\text{Holm}}<0.05$, $^{\\dagger}p_{\\text{Holm}}<0.01$, $^{\\ddagger}p_{\\text{Holm}}<0.001$; \\textsc{W1024} GBDTs shown outside the 26-way family). $^{\\S}$Batch-transductive retrieval using unlabeled $X_t$ statistics (Section~\\ref{sec:exp_agg}). Best column value in \\textbf{bold}.}",
+        "\\caption{Unified 22-stream classification benchmark (34 policies shown from the 35-policy main suite, including \\textsc{FIFO-256}, archive-backed \\textsc{DualFIFO (256+768)}, batch-prequential Eq.~(8) \\textsc{CURE-Orig ($\\tau{=}0.3$)}, \\textsc{CURE-Quantile}, \\textsc{River SRP}, and \\textsc{LightGBM/CatBoost-Full}; pre-execution \\textsc{MH6-Sparse-M2} runs at 26K in Table~\\ref{tab:long26k}; TabICLv2, warmup $=1{,}000$, $B=250$, 24 batches; Phoneme $=17$). Stratified into 12 non-Insects domains, 6 Insects streams, all 18 ordered streams, 13-family equal-weighted mean, and 4 I.I.D.\\ controls. Markers on All-18 show two-sided sign-permutation Wilcoxon tests of \\textsc{MH6-FS (Theory)} vs.\\ each baseline after 26-way Holm--Bonferroni correction ($^{*}p_{\\text{Holm}}<0.05$, $^{\\dagger}p_{\\text{Holm}}<0.01$, $^{\\ddagger}p_{\\text{Holm}}<0.001$; \\textsc{W1024} GBDTs outside the 26-way family; Section~\\ref{sec:exp_main} reports 13-family sensitivity). $^{\\S}$Batch-transductive retrieval using unlabeled $X_t$ statistics (Section~\\ref{sec:exp_agg}). Best column value in \\textbf{bold}.}",
         "\\label{tab:main_22}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{3.5pt}",
@@ -753,7 +754,7 @@ def export_all_tables(extra: Dict):
     t2 = [
         "\\begin{table*}[t]",
         "\\centering",
-        f"\\caption{{Standalone end-to-end 26K-row streaming evaluation (13 of 15 executed policies shown; \\textsc{{Bounded3-Equal}} and \\textsc{{Bounded4-FS}} are in the artifact; 100 batches $=25{{,}}000$ test rows/stream; \\textsc{{Electricity-26K}} is a contiguous prefix, while \\textsc{{Rialto}}/$3.16\\times$, \\textsc{{Covertype}}/$4.25\\times$, and \\textsc{{Insects-26K}}/$3.08\\times$ use reduced-stride sampling; CUDA-synchronized wall-clock latency, final-10-batch mean \\textbf{{Last10(s)}}, and peak allocated GPU VRAM in GiB). \\textsc{{Bounded3-FS}} cuts peak VRAM by ${min(vram_ratios):.1f}\\times$--${max(vram_ratios):.1f}\\times$ vs.\\ \\textsc{{FullGrowing}}; \\textsc{{MH6-Sparse-M2}} runs ${min(sp_ratios):.2f}\\times$--${max(sp_ratios):.2f}\\times$ faster than \\textsc{{MH6-FS}} and costs only $+11.8\\%$ mean latency vs.\\ \\textsc{{FullGrowing}} for $+3.95$\\,pp (still $O(t)$ peak VRAM due to periodic \\textsc{{Full}} probes). $^{{*}}$Subprocess-isolated profiling (Exp~G2) confirms $0.00$\\,GiB GPU VRAM for CPU GBDTs.}}",
+        f"\\caption{{Standalone end-to-end 26K-row streaming evaluation (13 of 15 executed policies shown; \\textsc{{Bounded3-Equal}} and \\textsc{{Bounded4-FS}} are in the artifact; 100 batches $=25{{,}}000$ test rows/stream; \\textsc{{Electricity-26K}} is a contiguous prefix, while \\textsc{{Rialto}}/$3.16\\times$, \\textsc{{Covertype}}/$4.25\\times$, and \\textsc{{Insects-26K}}/$3.08\\times$ use reduced-stride sampling; CUDA-synchronized wall-clock latency, final-10-batch mean \\textbf{{Last10(s)}}, and peak allocated GPU VRAM in GiB). \\textsc{{Bounded3-FS}} cuts peak VRAM by ${min(vram_ratios):.1f}\\times$--${max(vram_ratios):.1f}\\times$ vs.\\ \\textsc{{FullGrowing}}; \\textsc{{MH6-Sparse-M2}} runs ${min(sp_ratios):.2f}\\times$--${max(sp_ratios):.2f}\\times$ faster than \\textsc{{MH6-FS}} and costs only $+11.8\\%$ mean latency vs.\\ \\textsc{{FullGrowing}} for $+3.95$\\,pp (still $O(t)$ peak VRAM due to periodic \\textsc{{Full}} probes). $^{{*}}$Subprocess-isolated profiling (Exp~G2) confirms $0.00$\\,GiB GPU VRAM for CPU GBDTs (shared-process runs retain $\\approx 0.11$\\,GiB idle CUDA context).}}",
         "\\label{tab:long26k}",
         "\\scriptsize",
         "\\setlength{\\tabcolsep}{3.3pt}",

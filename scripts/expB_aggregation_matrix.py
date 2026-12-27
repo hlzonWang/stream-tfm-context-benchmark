@@ -204,14 +204,38 @@ def main():
     merged_meta = json.loads((EXPA_DIR / "expA_all_22_streams.json").read_text())
     meta_by_name = {m["name"]: m for m in merged_meta}
 
+    expected_22 = {
+        "Airlines", "Bank_Marketing", "ClickPred_KDD12", "Covertype",
+        "EEG_Eye_State", "Electricity", "Elevators_IID", "GasSensor_Drift",
+        "GesturePhase", "House16H_IID", "Insects_abrupt", "Insects_abrupt_imb",
+        "Insects_gradual", "Insects_incremental", "Insects_incremental_abrupt",
+        "Insects_incremental_reoccurring", "Magic_IID", "NOAA_Weather",
+        "Nomao", "Phishing", "Phoneme_IID", "Rialto",
+    }
+    if set(meta_by_name.keys()) != expected_22:
+        raise ValueError(
+            f"expA_all_22_streams.json stream manifest mismatch: "
+            f"missing={sorted(expected_22 - set(meta_by_name.keys()))}"
+        )
+
     stream_rows = []
+    missing_npz = []
     for name, meta in meta_by_name.items():
-        npz = EXPA_DIR / f"{name}_experts.npz"
+        fp = meta.get("fingerprint")
+        cand = [EXPA_DIR / f"{name}_{fp}_experts.npz"] if fp else []
+        cand.append(EXPA_DIR / f"{name}_experts.npz")
+        npz = next((p for p in cand if p.exists()), cand[0])
         if not npz.exists():
-            print(f"  [WARN] Missing {npz}", flush=True)
+            missing_npz.append(str(npz))
             continue
         row = analyze_stream(npz, meta)
         stream_rows.append(row)
+    if missing_npz:
+        raise FileNotFoundError(
+            f"Missing {len(missing_npz)} required *_experts.npz file(s) (first: {missing_npz[0]}). "
+            "Run scripts/expA_unified_benchmark.py first, or run scripts/export_expB_from_expA.py "
+            "to export expB from shipped inline JSON replay logs."
+        )
 
     # Aggregate summaries by group: non_insects_drifting (12), insects_taxonomy (6), all_drifting (18),
     # family_weighted_13 (12 non-Insects + 1 mean of 6 Insects), stationary_iid (4)

@@ -90,6 +90,7 @@ def run_single_stream(
     batch_size: int = 250,
     max_steps: int = 24,
     seed: int = 42,
+    fp: str = "",
 ) -> Dict:
     t_stream0 = time.perf_counter()
     name = stream["name"]
@@ -300,13 +301,14 @@ def run_single_stream(
             elapsed = time.perf_counter() - t_stream0
             print(f"    [{name}] step {step+1:2d}/{n_steps} done ({elapsed:.1f}s elapsed)", flush=True)
 
-    # --- Save compressed per-batch expert probabilities (.npz) for exact Exp B CPU replay ---
+    # --- Save compressed per-batch expert probabilities (.npz, float64 for exact Exp B CPU replay) ---
     yt_all = np.concatenate(y_batches)
     npz_payload = {"y_true": yt_all.astype(np.int64), "n_steps": np.array(n_steps), "batch_size": np.array(batch_size), "n_classes": np.array(C)}
     for k in expert_names:
         # shape: (n_steps, batch_size, C)
-        npz_payload[f"exp_{k}"] = np.stack(exp_probs[k], axis=0).astype(np.float32)
-    np.savez_compressed(OUT_DIR / f"{name}_experts.npz", **npz_payload)
+        npz_payload[f"exp_{k}"] = np.stack(exp_probs[k], axis=0).astype(np.float64)
+    npz_path = OUT_DIR / f"{name}_{fp}_experts.npz" if fp else OUT_DIR / f"{name}_experts.npz"
+    np.savez_compressed(npz_path, **npz_payload)
 
     # --- Evaluate all methods with exact unrounded metrics ---
     metrics = {}
@@ -478,11 +480,11 @@ def main():
 
     for st in streams:
         out_json = OUT_DIR / f"{st['name']}_{fp}.json"
-        out_npz = OUT_DIR / f"{st['name']}_experts.npz"
+        out_npz = OUT_DIR / f"{st['name']}_{fp}_experts.npz"
         if out_json.exists() and out_npz.exists() and not args.force:
             print(f"  [CACHED] {st['name']} ({out_json.name})", flush=True)
             continue
-        r = run_single_stream(st, clf, prov, warmup=1000, batch_size=250, max_steps=24, seed=42)
+        r = run_single_stream(st, clf, prov, warmup=1000, batch_size=250, max_steps=24, seed=42, fp=fp)
         r["config"] = cfg
         r["fingerprint"] = fp
         out_json.write_text(json.dumps(r, indent=2))

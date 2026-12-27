@@ -44,9 +44,11 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from metrics import batch_nll, evaluate_classification, summarize_latency_stats
 from models import (
+    align_and_smooth_probs,
     build_tfm_classifier,
     get_peak_vram_mb,
     reset_peak_vram,
+    single_class_fallback_probs,
     timed_tfm_predict_proba,
 )
 from policies import (
@@ -91,14 +93,7 @@ def _atomic_save(path: Path, obj: Dict) -> None:
 
 
 def _norm_probs_exact(raw: np.ndarray, classes_, n_classes: int) -> np.ndarray:
-    out = np.full((len(raw), n_classes), 1e-5, dtype=np.float64)
-    for ci, cl in enumerate(classes_):
-        if ci < raw.shape[1] and int(cl) < n_classes:
-            out[:, int(cl)] = raw[:, ci]
-    out /= (out.sum(axis=1, keepdims=True) + 1e-12)
-    out = np.clip(out, 1e-5, 1.0 - 1e-5)
-    out /= (out.sum(axis=1, keepdims=True) + 1e-12)
-    return out
+    return align_and_smooth_probs(raw, classes_, n_classes, eps=1e-5)
 
 
 # ---------------------------------------------------------------------------
@@ -306,7 +301,7 @@ def _run_mh_kv(
     K = len(windows)
     agg = TheoreticalFixedShareAggregator(K, alpha=0.04, eta=1.0)
 
-    is_cached = [(w is None) or (w > w_cut) for w in windows]
+    is_cached = [False] * K if R == 1 else [(w is None) or (w > w_cut) for w in windows]
     needs_eager = any(not c for c in is_cached)
     shared_eager = _build(False) if needs_eager else None
     expert_clfs: Dict[int, TabICLClassifier] = {}
@@ -347,20 +342,18 @@ def _run_mh_kv(
                         c_k._single_class = None
                         c_k.fit(Xh[idx], y_ctx)
                 if getattr(c_k, "_single_class", None) is not None:
-                    p_k = np.full((len(Xc), C), 1e-5, dtype=np.float64)
-                    p_k[:, c_k._single_class] = 1.0 - 1e-5 * (C - 1)
+                    p_k = single_class_fallback_probs(len(Xc), C, int(c_k._single_class), eps=1e-5)
                 else:
                     raw = c_k.predict_proba(Xc)
-                    p_k = _norm_probs_exact(raw, c_k.classes_, C)
+                    p_k = align_and_smooth_probs(raw, c_k.classes_, C, eps=1e-5)
             else:
                 y_ctx = yh[idx]
                 if len(np.unique(y_ctx)) < 2:
-                    p_k = np.full((len(Xc), C), 1e-5, dtype=np.float64)
-                    p_k[:, int(y_ctx[0])] = 1.0 - 1e-5 * (C - 1)
+                    p_k = single_class_fallback_probs(len(Xc), C, int(y_ctx[0]), eps=1e-5)
                 else:
                     shared_eager.fit(Xh[idx], y_ctx)
                     raw = shared_eager.predict_proba(Xc)
-                    p_k = _norm_probs_exact(raw, shared_eager.classes_, C)
+                    p_k = align_and_smooth_probs(raw, shared_eager.classes_, C, eps=1e-5)
             p_list.append(p_k)
             losses.append(batch_nll(yc, p_k, C))
 
@@ -458,13 +451,19 @@ def run_weight_reuse():
         print(f"  [WEIGHT-REUSE EQUIV] max|dp| = {max_dp:.2e}", flush=True)
 
         for W in [128, 1024, 8192]:
-            st_fits, wr_fits, preds_ms = [], [], []
+            st_fits, st_preds, wr_fits, wr_preds = [], [], [], []
             for _ in range(3):
                 torch.cuda.synchronize()
                 t0 = time.perf_counter()
                 c_stateless.fit(X_syn[:W], y_syn[:W])
                 torch.cuda.synchronize()
                 st_fits.append((time.perf_counter() - t0) * 1000.0)
+
+                torch.cuda.synchronize()
+                t0 = time.perf_counter()
+                _ = c_stateless.predict_proba(X_q)
+                torch.cuda.synchronize()
+                st_preds.append((time.perf_counter() - t0) * 1000.0)
 
                 torch.cuda.synchronize()
                 t0 = time.perf_counter()
@@ -476,15 +475,17 @@ def run_weight_reuse():
                 t0 = time.perf_counter()
                 _ = c_reuse.predict_proba(X_q)
                 torch.cuda.synchronize()
-                preds_ms.append((time.perf_counter() - t0) * 1000.0)
+                wr_preds.append((time.perf_counter() - t0) * 1000.0)
             row = {
                 "W": W,
                 "stateless_fit_ms": float(np.mean(st_fits)),
+                "stateless_predict_ms": float(np.mean(st_preds)),
                 "weight_reuse_fit_ms": float(np.mean(wr_fits)),
+                "weight_reuse_predict_ms": float(np.mean(wr_preds)),
                 "fit_speedup": float(np.mean(st_fits) / np.mean(wr_fits)),
-                "predict_ms": float(np.mean(preds_ms)),
-                "stateless_total_ms": float(np.mean(st_fits) + np.mean(preds_ms)),
-                "weight_reuse_total_ms": float(np.mean(wr_fits) + np.mean(preds_ms)),
+                "predict_ms": float(np.mean(wr_preds)),
+                "stateless_total_ms": float(np.mean(st_fits) + np.mean(st_preds)),
+                "weight_reuse_total_ms": float(np.mean(wr_fits) + np.mean(wr_preds)),
             }
             out["micro"].append(row)
             print(

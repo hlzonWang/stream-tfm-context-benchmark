@@ -48,9 +48,11 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from metrics import batch_nll, evaluate_classification, summarize_latency_stats
 from models import (
+    align_and_smooth_probs,
     build_tfm_classifier,
     get_peak_vram_mb,
     reset_peak_vram,
+    single_class_fallback_probs,
     timed_catboost_predict_proba,
     timed_tfm_predict_proba,
 )
@@ -85,14 +87,7 @@ def _get_rss_mb() -> float:
 
 
 def _norm_probs_exact(raw: np.ndarray, classes_, n_classes: int) -> np.ndarray:
-    out = np.full((len(raw), n_classes), 1e-5, dtype=np.float64)
-    for ci, cl in enumerate(classes_):
-        if ci < raw.shape[1] and int(cl) < n_classes:
-            out[:, int(cl)] = raw[:, ci]
-    out /= (out.sum(axis=1, keepdims=True) + 1e-12)
-    out = np.clip(out, 1e-5, 1.0 - 1e-5)
-    out /= (out.sum(axis=1, keepdims=True) + 1e-12)
-    return out
+    return align_and_smooth_probs(raw, classes_, n_classes, eps=1e-5)
 
 
 # ---------------------------------------------------------------------------
@@ -260,7 +255,7 @@ def _run_diffkv_cfg(X: np.ndarray, y: np.ndarray, C: int, windows: List[Optional
     K = len(windows)
     agg = TheoreticalFixedShareAggregator(K, alpha=0.04, eta=1.0)
 
-    is_cached = [(w is None) or (w > w_cut) for w in windows]
+    is_cached = [False] * K if R == 1 else [(w is None) or (w > w_cut) for w in windows]
     needs_eager = any(not c for c in is_cached)
     shared_eager = TabICLClassifier(device="cuda", n_estimators=4, kv_cache=False, random_state=42, verbose=False) if needs_eager else None
     expert_clfs: Dict[int, TabICLClassifier] = {}
@@ -298,11 +293,10 @@ def _run_diffkv_cfg(X: np.ndarray, y: np.ndarray, C: int, windows: List[Optional
                         c_k._single_class = None
                         c_k.fit(Xh[idx], y_ctx)
                 if getattr(c_k, "_single_class", None) is not None:
-                    pk = np.full((len(Xc), C), 1e-5, dtype=np.float64)
-                    pk[:, c_k._single_class] = 1.0 - (C - 1) * 1e-5
+                    pk = single_class_fallback_probs(len(Xc), C, int(c_k._single_class), eps=1e-5)
                 else:
                     raw = c_k.predict_proba(Xc)
-                    pk = _norm_probs_exact(raw, getattr(c_k, "classes_", range(C)), C)
+                    pk = align_and_smooth_probs(raw, getattr(c_k, "classes_", range(C)), C, eps=1e-5)
             else:
                 pk, _ = timed_tfm_predict_proba(shared_eager, Xh[idx], yh[idx], Xc, C, sync_cuda=False)
             p_list.append(pk)

@@ -16,8 +16,9 @@ import json
 import math
 import os
 from collections import defaultdict
+from fractions import Fraction
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Sequence, Union
 
 import numpy as np
 from scipy.stats import friedmanchisquare, rankdata, studentized_range
@@ -32,22 +33,45 @@ def load_json(p: Path):
     return json.loads(p.read_text())
 
 
-def _exact_wilcoxon_perm_pvalue(diffs: np.ndarray) -> float:
+def _exact_wilcoxon_perm_pvalue(diffs: Union[np.ndarray, Sequence[Fraction]]) -> float:
     """
     Exact two-sided Wilcoxon signed-rank p-value via integer DP over all 2^m sign assignments
     on midranks (ranks scaled by 2 so half-integer tied ranks become exact integers).
+    Supports both float arrays and exact `Fraction` sequences (so exact rational ties are
+    never split by IEEE-754 rounding).
     """
-    nz = diffs[diffs != 0.0]
-    m = len(nz)
-    if m == 0:
-        return 1.0
-    if m > 30:
-        raise ValueError(f"Exact DP expects m <= 30; got m={m}")
+    if isinstance(diffs, np.ndarray):
+        nz = [float(v) for v in diffs if v != 0.0]
+        m = len(nz)
+        if m == 0:
+            return 1.0
+        if m > 30:
+            raise ValueError(f"Exact DP expects m <= 30; got m={m}")
+        ranks = rankdata(np.abs(np.asarray(nz, dtype=np.float64)), method="average")
+        ranks2 = [int(round(2.0 * r)) for r in ranks]
+    else:
+        nz = [v for v in diffs if v != 0]
+        m = len(nz)
+        if m == 0:
+            return 1.0
+        if m > 30:
+            raise ValueError(f"Exact DP expects m <= 30; got m={m}")
+        mags = [abs(v) for v in nz]
+        order = sorted(range(m), key=lambda i: mags[i])
+        ranks2 = [0] * m
+        i = 0
+        while i < m:
+            j = i
+            while j + 1 < m and mags[order[j + 1]] == mags[order[i]]:
+                j += 1
+            # 1-indexed ranks i+1 .. j+1 have average (i + j + 2) / 2, so 2*rank = i + j + 2
+            r2 = i + j + 2
+            for pos in range(i, j + 1):
+                ranks2[order[pos]] = r2
+            i = j + 1
 
-    ranks = rankdata(np.abs(nz), method="average")
-    ranks2 = [int(round(2.0 * r)) for r in ranks]
     total_r2 = sum(ranks2)
-    w_plus2 = sum(r2 for r2, d in zip(ranks2, nz) if d > 0.0)
+    w_plus2 = sum(r2 for r2, d in zip(ranks2, nz) if d > 0)
     w_minus2 = total_r2 - w_plus2
     obs_min2 = min(w_plus2, w_minus2)
 
@@ -69,12 +93,14 @@ def wilcoxon_paired(
     y: List[float],
     higher_better: bool = True,
     n_test_list: Optional[List[int]] = None,
+    exact_x: Optional[Sequence[Fraction]] = None,
+    exact_y: Optional[Sequence[Fraction]] = None,
 ) -> Dict:
     """
     Exact two-sided Wilcoxon signed-rank test + win/tie/loss + mean delta.
-    When `n_test_list` is provided (for integer-count metrics like accuracy), computes
-    exact integer correct-prediction count differences before ranking so floating-point
-    representation noise cannot break exact ties.
+    When `exact_x`/`exact_y` (or `n_test_list` for integer-count accuracy) is provided,
+    computes exact rational `Fraction` differences before midranking so floating-point
+    representation noise cannot break exact ties (including Family-13 Insects mean).
     """
     a = np.asarray(x, dtype=np.float64)
     b = np.asarray(y, dtype=np.float64)
@@ -83,27 +109,38 @@ def wilcoxon_paired(
     if not (np.all(np.isfinite(a)) and np.all(np.isfinite(b))):
         raise ValueError("Non-finite values in wilcoxon_paired inputs")
 
-    if n_test_list is not None:
+    if exact_x is not None and exact_y is not None:
+        if len(exact_x) != len(a) or len(exact_y) != len(b):
+            raise ValueError("exact_x/exact_y lengths must match x/y")
+        exact_diffs: List[Fraction] = [
+            (xa - yb) if higher_better else (yb - xa)
+            for xa, yb in zip(exact_x, exact_y)
+        ]
+        wins = sum(1 for d in exact_diffs if d > 0)
+        losses = sum(1 for d in exact_diffs if d < 0)
+        ties = sum(1 for d in exact_diffs if d == 0)
+        p_two = _exact_wilcoxon_perm_pvalue(exact_diffs)
+    elif n_test_list is not None:
         ns = np.asarray(n_test_list, dtype=np.float64)
         ca = np.rint(a * ns)
         cb = np.rint(b * ns)
         if np.max(np.abs(ca - a * ns)) > 1e-4 or np.max(np.abs(cb - b * ns)) > 1e-4:
             raise ValueError("n_test_list does not yield exact integer counts for accuracy values")
-        # Normalize back to exact rational differences (proportional to count delta if n_test varies)
-        # Rank on exact difference (a - b) computed from exact integers: ca/ns - cb/ns
-        exact_a = ca / ns
-        exact_b = cb / ns
-        diff_raw = (exact_a - exact_b) if higher_better else (exact_b - exact_a)
-        # Exact zero iff ca == cb
-        diff_clean = np.where(ca == cb, 0.0, diff_raw)
+        exact_diffs = []
+        for c_ai, c_bi, ni in zip(ca, cb, ns):
+            delta_cnt = int(c_ai) - int(c_bi) if higher_better else int(c_bi) - int(c_ai)
+            exact_diffs.append(Fraction(delta_cnt, int(round(ni))))
+        wins = sum(1 for d in exact_diffs if d > 0)
+        losses = sum(1 for d in exact_diffs if d < 0)
+        ties = sum(1 for d in exact_diffs if d == 0)
+        p_two = _exact_wilcoxon_perm_pvalue(exact_diffs)
     else:
         diff_raw = (a - b) if higher_better else (b - a)
         diff_clean = np.where(np.abs(diff_raw) < 1e-12, 0.0, diff_raw)
-
-    wins = int(np.sum(diff_clean > 0))
-    losses = int(np.sum(diff_clean < 0))
-    ties = int(np.sum(diff_clean == 0))
-    p_two = _exact_wilcoxon_perm_pvalue(diff_clean)
+        wins = int(np.sum(diff_clean > 0))
+        losses = int(np.sum(diff_clean < 0))
+        ties = int(np.sum(diff_clean == 0))
+        p_two = _exact_wilcoxon_perm_pvalue(diff_clean)
 
     return {
         "mean_a": float(np.mean(a)),
@@ -266,7 +303,15 @@ def main():
             if k in s_in[m]
         }
 
-    # Build 13-family collapsed pseudo-records (12 non-Insects + 1 mean Insects family)
+    # Build 13-family collapsed pseudo-records (12 non-Insects + 1 exact rational mean Insects family)
+    def _acc_fraction(rec: Dict, method_name: str) -> Fraction:
+        nt = int(rec["n_test"])
+        val = float(rec["metrics"][method_name]["acc"])
+        cnt = int(round(val * nt))
+        if abs(cnt - val * nt) > 1e-4:
+            raise ValueError(f"Non-integer accuracy count for {rec['name']} / {method_name}: {val} * {nt}")
+        return Fraction(cnt, nt)
+
     insects_collapsed = {
         "name": "Insects_FamilyMean",
         "n_test": None,
@@ -277,8 +322,21 @@ def main():
             }
             for m in primary_methods
         },
+        "exact_acc": {
+            m: sum((_acc_fraction(r, m) for r in ins), Fraction(0)) / len(ins)
+            for m in primary_methods
+        },
     }
     fam13 = non_ins + [insects_collapsed]
+
+    def _exact_acc_seq(grp: List[Dict], method_name: str) -> List[Fraction]:
+        seq: List[Fraction] = []
+        for r in grp:
+            if "exact_acc" in r:
+                seq.append(r["exact_acc"][method_name])
+            else:
+                seq.append(_acc_fraction(r, method_name))
+        return seq
 
     comp_baselines = [
         "Frozen", "FullGrowing", "W128", "W256", "W512", "W1024", "W2048",
@@ -288,17 +346,17 @@ def main():
         "River_ARF", "River_SRP", "LGBM_Full", "MH_LGBM_FS", "CatBoost_Full", "MH_CatBoost_FS",
     ]
     tests = {}
-    for grp_tag, grp, use_int_acc in [
-        ("all18", all_dr, True),
-        ("non_insects12", non_ins, True),
-        ("insects6", ins, True),
-        ("family13", fam13, False),
+    for grp_tag, grp in [
+        ("all18", all_dr),
+        ("non_insects12", non_ins),
+        ("insects6", ins),
+        ("family13", fam13),
     ]:
         tests[grp_tag] = {}
-        n_test_list = [r["n_test"] for r in grp] if use_int_acc else None
         for ref_m in ["Bank6_FS_Theory_a004", "Bounded3_FS_Theory", "Bank6_Equal"]:
             acc_tests, nll_tests = {}, {}
             p_acc_raw, p_nll_raw = {}, {}
+            ex_ref = _exact_acc_seq(grp, ref_m)
             for bm in comp_baselines:
                 if bm == ref_m:
                     continue
@@ -306,7 +364,8 @@ def main():
                     [r["metrics"][ref_m]["acc"] for r in grp],
                     [r["metrics"][bm]["acc"] for r in grp],
                     higher_better=True,
-                    n_test_list=n_test_list,
+                    exact_x=ex_ref,
+                    exact_y=_exact_acc_seq(grp, bm),
                 )
                 tn = wilcoxon_paired(
                     [r["metrics"][ref_m]["nll"] for r in grp],

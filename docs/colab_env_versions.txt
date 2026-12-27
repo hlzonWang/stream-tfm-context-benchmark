@@ -180,7 +180,7 @@ google-cloud-spark-connect==2.4.2
 google-cloud-storage==3.18.1
 google-cloud-storage-control==1.17.0
 google-cloud-translate==3.29.0
-google-colab @ file:///colabtools/dist/google_colab-1.0.0.tar.gz
+# (Colab-local wheel google-colab omitted for pip portability)
 google-crc32c==1.9.1
 google-genai==2.34.0
 google-pasta==0.2.0
