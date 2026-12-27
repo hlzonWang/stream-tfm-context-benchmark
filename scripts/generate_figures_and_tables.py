@@ -59,6 +59,8 @@ plt.rcParams.update({
     "grid.alpha": 0.25,
     "grid.linestyle": "--",
     "figure.dpi": 300,
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
     "savefig.bbox": "tight",
     "savefig.pad_inches": 0.06,
 })
